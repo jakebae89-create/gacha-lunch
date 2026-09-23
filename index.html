@@ -143,10 +143,13 @@
   /* ===== 무대 (가챠 머신 중앙 배치) ===== */
   #stage {
     position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-    padding-bottom: calc(40px + var(--ad-h));
+    /* 머신이 세로 중앙 정렬이라 하단 패딩의 절반만큼만 올라간다.
+       배너 높이만큼 실제로 띄우려면 --ad-h를 두 배로 넣어야 한다. */
+    padding-bottom: calc(40px + var(--ad-h) * 2);
   }
   /* 기록 스트립이 떠 있으면 그만큼 머신을 위로 밀어 겹치지 않게 한다 */
-  body.has-recent #stage { padding-bottom: calc(225px + var(--ad-h)); }
+  body.has-recent #stage { padding-bottom: calc(225px + var(--ad-h) * 2); }
+  body.has-tips #stage { padding-bottom: calc(255px + var(--ad-h) * 2); }
 
   /* 머신 바닥 그림자 */
   #machine::before {
@@ -428,6 +431,15 @@
     margin-top: 1px; font-size: .63rem; font-weight: 700; color: var(--muted);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  /* 기록이 비어 있는 첫 실행에는 같은 자리에 메뉴 고르기 팁을 깐다.
+     설치 직후에도 화면에 읽을 내용이 있어야 하므로 스트립을 숨기지 않는다. */
+  .rc-tip {
+    flex: none; width: 244px; display: flex; flex-direction: column; gap: 3px;
+    padding: 8px 12px; border-radius: 13px; text-align: left;
+    border: 2px solid rgba(255,255,255,.8);
+  }
+  .rc-tip .rc-tip-h { font-size: .76rem; font-weight: 800; color: var(--ink); }
+  .rc-tip .rc-tip-b { font-size: .64rem; font-weight: 700; line-height: 1.45; color: var(--muted); }
 
   /* 방침 링크 — 첫 화면을 어지럽히지 않게 도감 모달 하단에 둔다.
      정책상 앱 안에 접근 경로가 있어야 하므로 지우면 안 되고, 자리만 옮긴 것이다. */
@@ -809,7 +821,8 @@
     </div>
     <div id="recent" class="hidden">
       <div class="rc-head">
-        <span data-i18n="recentTitle">내 맛집 · 뽑은 곳</span>
+        <!-- 제목은 기록 유무에 따라 바뀌므로 renderRecent()가 전담한다(data-i18n 쓰면 덮인다) -->
+        <span id="recentHead">내 맛집 · 뽑은 곳</span>
         <button id="recentMore" data-i18n="recentMore">전체 보기</button>
       </div>
       <div id="recentList"></div>
@@ -1110,6 +1123,16 @@ const I18N = {
     recentMore: "전체 보기",
     recentSaved: "저장함",
 
+    tipHead: "오늘 뭐 먹지?",
+    tips: [
+      { h: "비 오는 날엔 국물", b: "칼국수, 짬뽕, 순댓국처럼 뜨끈한 국물이 흐린 날엔 유난히 잘 맞아요." },
+      { h: "어제 먹은 건 빼기", b: "후보를 늘리지 말고 줄이세요. 어제 먹은 종류만 빼도 선택이 훨씬 쉬워집니다." },
+      { h: "점심시간이 짧다면", b: "덮밥과 분식은 대체로 빨리 나옵니다. 시간이 빠듯한 날엔 조리가 짧은 쪽이 안전해요." },
+      { h: "여럿이 함께라면", b: "취향이 갈릴 땐 메뉴가 많은 곳으로. 중식이나 분식은 대체로 다 같이 먹을 게 있어요." },
+      { h: "속이 불편한 날", b: "기름진 메뉴 대신 죽, 국수, 백반처럼 간이 순한 쪽을 골라보세요." },
+      { h: "늘 가던 곳이 지겹다면", b: "반경을 한 단계만 넓혀보세요. 500m에서 1km로 바꾸면 후보가 크게 늘어납니다." },
+    ],
+
     dexBtnTitle: "내 맛집·뽑은 기록",
     dexTitle: "📖 내 기록",
     dexTabFav: "맛집",
@@ -1236,6 +1259,16 @@ const I18N = {
     recentTitle: "Saved & recent",
     recentMore: "See all",
     recentSaved: "Saved",
+
+    tipHead: "What's for lunch?",
+    tips: [
+      { h: "Rainy day? Go for soup", b: "Hot broths and noodle soups land differently on a grey day." },
+      { h: "Rule out yesterday", b: "Shrink the list instead of growing it. Dropping yesterday's meal narrows it fast." },
+      { h: "Short on lunch break", b: "Rice bowls and snack-bar dishes come out quickly when time is tight." },
+      { h: "Eating as a group", b: "When tastes split, go where the menu is wide enough for everyone." },
+      { h: "Feeling a bit off", b: "Skip the greasy plates and try porridge, noodles or a simple set meal." },
+      { h: "Tired of the usual", b: "Widen the radius one step. Going 500m to 1km adds a lot of candidates." },
+    ],
 
     dexBtnTitle: "Favorites and history",
     dexTitle: "📖 My places",
@@ -2394,9 +2427,31 @@ function renderRecent() {
   const wrap = $("#recent"), list = $("#recentList");
   if (!wrap || !list) return;
   const rows = recentRows();
-  wrap.classList.toggle("hidden", rows.length === 0);
+  const head = $("#recentHead"), more = $("#recentMore");
+  wrap.classList.remove("hidden");
   document.body.classList.toggle("has-recent", rows.length > 0);
+  document.body.classList.toggle("has-tips", rows.length === 0);
   list.innerHTML = "";
+
+  // 기록이 아직 없는 기기에서는 스트립을 비워두지 않고 메뉴 고르기 팁을 깐다.
+  if (rows.length === 0) {
+    head.textContent = t("tipHead");
+    more.classList.add("hidden");
+    t("tips").forEach(tip => {
+      const el = document.createElement("div");
+      el.className = "rc-tip";
+      const h = document.createElement("span");
+      h.className = "rc-tip-h"; h.textContent = tip.h;
+      const b = document.createElement("span");
+      b.className = "rc-tip-b"; b.textContent = tip.b;
+      el.append(h, b);
+      list.appendChild(el);
+    });
+    return;
+  }
+
+  head.textContent = t("recentTitle");
+  more.classList.remove("hidden");
 
   rows.forEach(({ r, fav }) => {
     const el = document.createElement("button");
