@@ -1345,6 +1345,7 @@ let restos = [];        // 현재 돔에 담긴 식당 목록(data 배열)
 let winner = null;      // 이번에 뽑힌 식당
 const drawnKeys = new Set(); // 지금까지 뽑힌 식당 기록(중복 방지, 반경 변경·재검색해도 유지)
 let cycleReset = false; // 이번 추첨이 기록 초기화 후 첫 추첨인지
+let lastWinnerKey = "";  // 초기화 직후 같은 곳이 연달아 나오는 것을 막는 용도
 let POOL = DUMMY_POOL;  // 추첨 풀 (더미 또는 카카오 실데이터)
 let usingReal = false;
 let radiusM = 1000;     // 검색 반경(m) — 반경 칩으로 변경
@@ -1502,10 +1503,23 @@ function selectCat(c) {
     go(STATE.READY);
   }
 }
+function shuffled(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+// 돔에 담을 열몇 개를 고른다.
+// 반경 안에 식당이 수십~수백 개라도 돔은 10~14개뿐이라, 아무렇게나 고르면
+// 아직 안 나온 곳이 많이 남았는데도 같은 곳이 다시 뽑힌다 → 미출현을 먼저 채운다.
 function poolForCat() {
   const pool = POOL.filter(r => catMatch(r) && !isBlocked(restoKey(r)));
   const n = Math.min(pool.length, 10 + Math.floor(Math.random() * 5));
-  return [...pool].sort(() => Math.random() - 0.5).slice(0, n);
+  const fresh = [], seen = [];
+  pool.forEach(r => (isDrawnRecently(restoKey(r)) ? seen : fresh).push(r));
+  return shuffled(fresh).concat(shuffled(seen)).slice(0, n);
 }
 
 /* ============================================================
@@ -1872,6 +1886,21 @@ function addHistory(r) {
   renderRecent();
 }
 
+/* 최근 뽑은 곳 — 키만 남겨 둔다.
+   drawnKeys는 메모리라 앱을 끄면 사라지는데, 껐다 켜자마자 어제 뽑힌 곳이
+   또 나오면 기록(도감)과 어긋나 보인다. 영구 제외가 아니라 '뒤로 미루기'라서
+   개수를 작게 잡는다 — 크게 잡으면 식당 적은 동네에서 풀이 말라버린다. */
+const RECENT_DRAWN_LS = "gachaRecentDrawn", RECENT_DRAWN_MAX = 20;
+let recentDrawn_ = loadStore(RECENT_DRAWN_LS).filter(k => typeof k === "string");
+
+function isDrawnRecently(key) { return drawnKeys.has(key) || recentDrawn_.includes(key); }
+
+function pushRecentDrawn(key) {
+  if (!key) return;
+  recentDrawn_ = [key].concat(recentDrawn_.filter(k => k !== key)).slice(0, RECENT_DRAWN_MAX);
+  saveStore(RECENT_DRAWN_LS, recentDrawn_);
+}
+
 function blockPlace(r) {
   const key = restoKey(r);
   if (!key || isBlocked(key)) return;
@@ -2115,13 +2144,29 @@ function crank() {
     go(STATE.READY); setHint(t("dexAllBlocked")); return;
   }
   let candidates = allowed.filter(r => !drawnKeys.has(restoKey(r)));
-  if (!candidates.length) {        // 풀의 모든 식당이 한 번씩 나옴 → 기록 초기화 후 재시작
-    drawnKeys.clear();
-    candidates = allowed;
-    cycleReset = true;
+  if (!candidates.length) {
+    // 돔에 담긴 열몇 개가 소진된 것과 반경 전체가 소진된 것은 다르다.
+    // 기록을 비우기 전에 반경 안에 아직 안 나온 식당이 있는지 먼저 본다.
+    const unseen = POOL.filter(r => catMatch(r) && !isBlocked(restoKey(r)) && !drawnKeys.has(restoKey(r)));
+    if (unseen.length) {
+      candidates = unseen;
+    } else {                       // 반경의 모든 식당이 한 번씩 나옴 → 기록 초기화 후 재시작
+      drawnKeys.clear();
+      // 직전에 나온 곳이 초기화 직후 또 나오면 고장처럼 보인다 — 한 곳만 남은 경우가 아니면 뺀다
+      candidates = allowed.length > 1 ? allowed.filter(r => restoKey(r) !== lastWinnerKey) : allowed;
+      cycleReset = true;
+    }
   }
+  // 앱을 껐다 켠 직후에는 drawnKeys가 비어 있다 — 그때도 최근에 나온 곳은 뒤로 미룬다.
+  // 다른 후보가 남아 있을 때만 걸러서, 식당 적은 동네에서 뽑을 곳이 사라지지 않게 한다.
+  const notRecent = candidates.filter(r => !recentDrawn_.includes(restoKey(r)));
+  if (notRecent.length) candidates = notRecent;
+
   winner = candidates[Math.floor(Math.random() * candidates.length)];
-  drawnKeys.add(restoKey(winner));
+  const wkey = restoKey(winner);
+  drawnKeys.add(wkey);
+  lastWinnerKey = wkey;
+  pushRecentDrawn(wkey);
 
   const drop = document.createElement("div");
   drop.className = "dropping" + gradeClass(winner);   // 등급색은 여기서 처음 드러난다
@@ -2236,10 +2281,10 @@ function showResult(data) {
   setTimeout(() => go(STATE.RESULT), 250);
 }
 
-// 한 번 더: 같은 풀로 캡슐 다시 채우고 대기
+// 한 번 더: 캡슐을 다시 채우고 대기
 function resetMachine() {
   result.classList.add("hidden");
-  fillDome(restos);   // 같은 주변 식당 풀 유지
+  fillDome();   // 같은 반경에서 다시 고른다 — 아직 안 나온 식당이 우선 담긴다
   go(STATE.READY);
 }
 
@@ -2490,7 +2535,10 @@ document.querySelectorAll(".dex-tab").forEach(b =>
 $("#dexClear").addEventListener("click", () => {
   if (!confirm(t("dexClearConfirm"))) return;
   if (dexTab === "fav") { favs_ = []; saveStore(FAV_LS, favs_); }
-  else if (dexTab === "hist") { history_ = []; saveStore(HIST_LS, history_); updateDexCount(); }
+  else if (dexTab === "hist") {
+    history_ = []; saveStore(HIST_LS, history_); updateDexCount();
+    recentDrawn_ = []; saveStore(RECENT_DRAWN_LS, recentDrawn_);   // 기록을 비웠으면 회피 목록도 비운다
+  }
   else { blocked_ = []; saveStore(BLOCK_LS, blocked_); fillDome(); }
   renderDex();
 });
