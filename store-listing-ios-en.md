@@ -111,6 +111,13 @@ Leave today's meal to the capsule.
 > 심사 메모(App Review Information)에 적는 "no ads"는 이 빌드의 사실을 심사자에게 알리는
 > 것이라 별개이고 그대로 유지한다.
 
+## 이 버전에서 업그레이드된 사항 (1.0.3)
+
+```
+- Fixed places coming up again too soon. You now see every restaurant nearby once before any place repeats.
+- Recently drawn places are skipped for a while, even after you reopen the app.
+```
+
 ## 이 버전에서 업그레이드된 사항 (1.0.1)
 
 ```
