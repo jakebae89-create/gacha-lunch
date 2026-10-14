@@ -1886,14 +1886,28 @@ function addHistory(r) {
   renderRecent();
 }
 
-/* 최근 뽑은 곳 — 키만 남겨 둔다.
-   drawnKeys는 메모리라 앱을 끄면 사라지는데, 껐다 켜자마자 어제 뽑힌 곳이
-   또 나오면 기록(도감)과 어긋나 보인다. 영구 제외가 아니라 '뒤로 미루기'라서
-   개수를 작게 잡는다 — 크게 잡으면 식당 적은 동네에서 풀이 말라버린다. */
-const RECENT_DRAWN_LS = "gachaRecentDrawn", RECENT_DRAWN_MAX = 20;
+/* 뽑은 곳 기록 — 키만 남겨 둔다.
+   drawnKeys는 메모리라 앱을 끄면 사라진다. 이 앱은 점심때 한 번 뽑고 끄는 게
+   보통이라, 그대로 두면 "이번 바퀴"가 켤 때마다 1번부터 다시 시작한다 →
+   반경에 아직 안 나온 식당이 수십 곳 남았는데도 예전에 뽑은 곳이 또 나온다
+   (실측: 60곳 동네에서 하루 한 번씩 뽑으면 28일째에 중복. 20개 창 밖으로
+   밀려난 곳이 후보로 돌아왔다.) 그래서 뽑은 키를 저장해 두고 앱을 켤 때
+   drawnKeys에 다시 채워 바퀴를 이어받는다.
+   영구 제외가 아니다 — 반경이 전부 소진되면 crank()가 기록을 비우고 한 바퀴를
+   새로 시작하므로, 식당 적은 동네에서도 뽑을 곳이 마르지 않는다. */
+const RECENT_DRAWN_LS = "gachaRecentDrawn", RECENT_DRAWN_MAX = 300;
 let recentDrawn_ = loadStore(RECENT_DRAWN_LS).filter(k => typeof k === "string");
+recentDrawn_.forEach(k => drawnKeys.add(k));    // 앱을 켜면 지난 바퀴를 이어받는다
 
 function isDrawnRecently(key) { return drawnKeys.has(key) || recentDrawn_.includes(key); }
+
+/* 한 바퀴를 다 돌아 기록을 비울 때는 저장분도 같이 비운다.
+   저장분을 남겨두면 아래 notRecent 필터가 새 바퀴의 후보를 계속 뒤로 미룬다. */
+function clearDrawnCycle() {
+  drawnKeys.clear();
+  recentDrawn_ = [];
+  saveStore(RECENT_DRAWN_LS, recentDrawn_);
+}
 
 function pushRecentDrawn(key) {
   if (!key) return;
@@ -2151,9 +2165,13 @@ function crank() {
     if (unseen.length) {
       candidates = unseen;
     } else {                       // 반경의 모든 식당이 한 번씩 나옴 → 기록 초기화 후 재시작
-      drawnKeys.clear();
-      // 직전에 나온 곳이 초기화 직후 또 나오면 고장처럼 보인다 — 한 곳만 남은 경우가 아니면 뺀다
-      candidates = allowed.length > 1 ? allowed.filter(r => restoKey(r) !== lastWinnerKey) : allowed;
+      // 직전 당첨지는 비우기 전에 챙겨둔다. 앱을 켠 직후라 lastWinnerKey가 비어 있으면
+      // 저장분의 맨 앞(= 가장 최근에 뽑힌 곳)이 그 역할을 한다.
+      const prev = lastWinnerKey || recentDrawn_[0] || "";
+      clearDrawnCycle();
+      // 직전에 나온 곳이 초기화 직후 또 나오면 고장처럼 보인다 — 다른 후보가 있으면 뺀다
+      const fresh2 = allowed.filter(r => restoKey(r) !== prev);
+      candidates = fresh2.length ? fresh2 : allowed;
       cycleReset = true;
     }
   }
@@ -2537,7 +2555,7 @@ $("#dexClear").addEventListener("click", () => {
   if (dexTab === "fav") { favs_ = []; saveStore(FAV_LS, favs_); }
   else if (dexTab === "hist") {
     history_ = []; saveStore(HIST_LS, history_); updateDexCount();
-    recentDrawn_ = []; saveStore(RECENT_DRAWN_LS, recentDrawn_);   // 기록을 비웠으면 회피 목록도 비운다
+    clearDrawnCycle();   // 기록을 비웠으면 회피 목록(과 이번 바퀴)도 비운다
   }
   else { blocked_ = []; saveStore(BLOCK_LS, blocked_); fillDome(); }
   renderDex();
