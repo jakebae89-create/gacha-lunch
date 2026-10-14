@@ -117,6 +117,7 @@ Leave today's meal to the capsule.
 - Fixed places repeating after you close and reopen the app, even when nearby restaurants you hadn't seen were still left.
 - You now see every restaurant nearby once before any place repeats.
 - Simplified the main screen. Your saved and drawn places are under the history button at the top right.
+- New "Bars" filter for dinner: draws from nearby bars and Korean BBQ places.
 ```
 
 ## 이 버전에서 업그레이드된 사항 (1.0.3)

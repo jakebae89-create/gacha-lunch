@@ -139,6 +139,15 @@
     background: var(--red); color: #fff; border-color: var(--red);
     box-shadow: 0 4px 12px rgba(255,107,94,.4);
   }
+  /* 칩이 9개라 좁은 폰에서는 영어 이름이 세 줄로 넘쳐 돔을 가린다 — 여백만 줄여 두 줄에 맞춘다 */
+  @media (max-width: 400px) {
+    #cats { gap: 6px; }
+    #cats .chip { padding: 6px 11px; }
+  }
+  @media (max-width: 340px) {                   /* 320px급 기기 */
+    #cats { gap: 5px; padding: 0 8px; }
+    #cats .chip { padding: 5px 8px; font-size: .74rem; }
+  }
 
   /* ===== 무대 (가챠 머신 중앙 배치) ===== */
   #stage {
@@ -957,6 +966,8 @@ const DUMMY_POOL = [
   { name: "김밥나라",     cat: "분식",   ic: "🍙", menu: [["참치김밥",3500],["라면",3500],["돈가스",6500]] },
   { name: "라볶이 명가",   cat: "분식",   ic: "🍜", menu: [["라볶이",5000],["치즈떡볶이",5500],["튀김만두",4000]] },
   { name: "별다방 카페",   cat: "카페",   ic: "☕", menu: [["아메리카노",4500],["카페라떼",5000],["바닐라라떼",5500],["치즈케이크",6500]] },
+  { name: "골목 포차",    cat: "술집",   ic: "🍺", menu: [["오뎅탕",15000],["계란말이",12000],["생맥주 500",4500]] },
+  { name: "숯불 삼겹살",   cat: "한식",   ic: "🍖", catName: "음식점 > 한식 > 육류,고기", menu: [["삼겹살 1인분",15000],["목살 1인분",15000],["된장찌개",3000]] },
   { name: "디저트 38",    cat: "카페",   ic: "🍰", menu: [["딸기 생크림케이크",7000],["크로플",6000],["아인슈페너",6000]] },
   { name: "베이글 브런치", cat: "카페",   ic: "🥯", menu: [["플레인 베이글",3500],["베이글 샌드위치",7500],["콜드브루",5000]] },
   { name: "편의점 도시락", cat: "편의점", ic: "🏪", menu: [["제육 도시락",4500],["불고기 도시락",4900],["삼각김밥",1300],["컵라면",1500]] },
@@ -1079,6 +1090,7 @@ const I18N = {
     dexEmptyHist: "아직 뽑은 곳이 없어요.<br>손잡이를 돌려 첫 캡슐을 뽑아보세요!",
     dexEmptyBlock: "제외한 곳이 없어요.<br>결과 화면에서 '이곳 뽑기에서 제외'를 누르면 여기에 쌓여요.",
     dexAllBlocked: "🙅 뽑을 곳이 없어요 — 제외 목록을 확인해 주세요",
+    catEmpty: "이 근처엔 고른 메뉴가 없어요 — 반경을 넓혀 보세요",
 
     fbDenied: "📍 위치 권한이 거부돼 더미 데이터로 진행합니다",
     fbEmpty: "🤔 주변에서 식당을 못 찾아 더미로 진행합니다",
@@ -1090,7 +1102,7 @@ const I18N = {
     fbEtc: "⚠️ 불러오지 못해 더미 데이터로 진행합니다",
 
     cats: { 전체:"전체", 한식:"한식", 중식:"중식", 일식:"일식", 양식:"양식",
-            분식:"분식", 카페:"카페", 기타:"기타", 치킨:"치킨", 아시안:"아시안",
+            분식:"분식", 카페:"카페", 술집:"술집", 기타:"기타", 치킨:"치킨", 아시안:"아시안",
             멕시칸:"멕시칸", 샐러드:"샐러드", 편의점:"편의점" },
   },
 
@@ -1202,6 +1214,7 @@ const I18N = {
     dexEmptyHist: "Nothing drawn yet.<br>Turn the knob for your first capsule!",
     dexEmptyBlock: "No exclusions yet.<br>Tap \"Exclude this place\" on a result to add it here.",
     dexAllBlocked: "🙅 Nothing left to draw — check your excluded list",
+    catEmpty: "Nothing like that nearby — try a wider radius",
 
     fbDenied: "📍 Location denied — showing demo data",
     fbEmpty: "🤔 No restaurants found nearby — showing demo data",
@@ -1213,7 +1226,7 @@ const I18N = {
     fbEtc: "⚠️ Couldn't load — showing demo data",
 
     cats: { 전체:"All", 한식:"Korean", 중식:"Chinese", 일식:"Japanese", 양식:"Western",
-            분식:"Snacks", 카페:"Cafe", 기타:"Other", 치킨:"Chicken", 아시안:"Asian",
+            분식:"Snacks", 카페:"Cafe", 술집:"Bars", 기타:"Other", 치킨:"Chicken", 아시안:"Asian",
             멕시칸:"Mexican", 샐러드:"Salad", 편의점:"Convenience" },
   },
 };
@@ -1381,14 +1394,24 @@ function clearMachine() {
 /* ============================================================
    카테고리 필터 (제우스의 점심과 동일)
    ============================================================ */
-const CATS = ["전체", "한식", "중식", "일식", "양식", "분식", "카페", "기타"];
-const MAIN_CATS = ["한식", "중식", "일식", "양식", "분식", "카페"];
+const CATS = ["전체", "한식", "중식", "일식", "양식", "분식", "카페", "술집", "기타"];
+const MAIN_CATS = ["한식", "중식", "일식", "양식", "분식", "카페", "술집"];
 const selectedCats = new Set();   // 비어 있으면 = 전체
 
+// 술집 칩은 저녁 손님용이라 술집과 고기·구이 집을 함께 담는다.
+// 고깃집은 업종상 한식이라 한식 칩에도 그대로 나온다.
+function isGrill(r) {
+  const s = (r && r.catName) || "";
+  return s.includes("육류,고기") || s.includes("곱창") || s.includes("양꼬치");
+}
+function isEvening(r) { return r.cat === "술집" || isGrill(r); }
 function catMatch(r) {
+  // 키워드로 따로 보강해 온 곳(extra)은 술집 칩 전용이다.
+  // '전체'와 다른 칩은 보강 전과 똑같은 결과가 나와야 점심 손님 쪽이 흔들리지 않는다.
+  if (r.extra && !(selectedCats.has("술집") && isEvening(r))) return false;
   if (selectedCats.size === 0) return true;
   for (const c of selectedCats) {
-    if (c === "기타" ? !MAIN_CATS.includes(r.cat) : r.cat === c) return true;
+    if (c === "술집" ? isEvening(r) : c === "기타" ? !MAIN_CATS.includes(r.cat) : r.cat === c) return true;
   }
   return false;
 }
@@ -1414,6 +1437,7 @@ function selectCat(c) {
     result.classList.add("hidden");
     fillDome();
     go(STATE.READY);
+    if (!restos.length) setHint(t("catEmpty"));   // 고른 메뉴가 근처에 없다
   }
 }
 function shuffled(arr) {
@@ -1510,6 +1534,47 @@ function categorySearch(ps, code, loc, radius, page) {
   });
 }
 
+function keywordSearchNear(ps, q, loc, radius, page) {
+  return new Promise(resolve => {             // categorySearch와 같은 이유로 타임아웃을 건다
+    let done = false;
+    const timer = setTimeout(() => {
+      if (done) return;
+      done = true;
+      resolve({ list: [], hasNext: false });
+    }, 8000);
+    ps.keywordSearch(q, (data, status, pg) => {
+      if (done) return;
+      done = true; clearTimeout(timer);
+      const ok = status === kakao.maps.services.Status.OK;
+      resolve({ list: ok ? data : [], hasNext: ok && pg && pg.hasNextPage });
+    }, { location: loc, radius, category_group_code: "FD6",
+         sort: kakao.maps.services.SortBy.DISTANCE, page });
+  });
+}
+
+/* 술집 칩 보강 — 카테고리 검색은 가까운 순 45곳에서 끊긴다. 번화가에선 그 45곳이 전부
+   200m 안이라 술집·고깃집이 두어 곳뿐이다(실측 강남역 1km: 음식점 45곳 중 술집 2).
+   칩을 눌렀을 때 돔이 비지 않게 키워드로 따로 받아 둔다. 반경 전체를 중심 한 번으로
+   찾는다 — 격자로 나누면 요청이 몇 배가 된다. 실패해도 본 검색은 살린다. */
+const EVENING_QUERIES = ["술집", "고깃집"];
+
+async function fetchEveningExtra(lat, lng, radius, rest) {
+  const r = Math.min(20000, radius);
+  const one = async q => {
+    let all = [];
+    for (let p = 1; p <= 3; p++) {
+      const { list, hasNext } = rest
+        ? await restKeywordNear(q, { lat, lng }, r, p)
+        : await keywordSearchNear(new kakao.maps.services.Places(), q, new kakao.maps.LatLng(lat, lng), r, p);
+      all = all.concat(list);
+      if (!hasNext) break;
+    }
+    return all;
+  };
+  const lists = await Promise.all(EVENING_QUERIES.map(q => one(q).catch(() => [])));
+  return lists.flat();
+}
+
 async function fetchAllPages(code, loc, radius, maxPages = 3) {
   const ps = new kakao.maps.services.Places();
   let all = [];
@@ -1593,6 +1658,24 @@ async function restKeywordSearch(q, size = 6) {
   return data.documents || [];
 }
 
+// 내 주변 키워드 검색(음식점만) — 술집 칩 보강용
+async function restKeywordNear(q, pt, radius, page) {
+  const res = await window.Capacitor.Plugins.CapacitorHttp.request({
+    method: "GET",
+    url: "https://dapi.kakao.com/v2/local/search/keyword.json",
+    headers: { Authorization: "KakaoAK " + KAKAO_REST_KEY },
+    params: {
+      query: q, category_group_code: "FD6",
+      x: String(pt.lng), y: String(pt.lat),
+      radius: String(Math.min(20000, Math.max(1, Math.round(radius)))),
+      size: "15", page: String(page), sort: "distance",
+    },
+  });
+  if (res.status !== 200) throw new Error("rest:" + res.status);
+  const data = typeof res.data === "string" ? JSON.parse(res.data) : res.data;
+  return { list: data.documents || [], hasNext: !(data.meta && data.meta.is_end) };
+}
+
 async function fetchAllPagesRest(code, pt, radius, maxPages = 3) {
   let all = [];
   for (let p = 1; p <= maxPages; p++) {
@@ -1620,18 +1703,26 @@ async function fetchKakao(coords, key, radius = 1000) {
     tasks.push(fetchAllPages("FD6", loc, p.r));   // 음식점
     tasks.push(fetchAllPages("CE7", loc, p.r));   // 카페
   }
-  const results = await Promise.all(tasks);
+  const [results, extraDocs] = await Promise.all([
+    Promise.all(tasks),
+    fetchEveningExtra(uLat, uLng, radius, rest).catch(() => []),
+  ]);
 
+  // 본 검색에 이미 있는 곳은 보강분으로 치지 않는다(그래야 '전체'에서도 그대로 나온다)
   const seen = new Set();
-  return results.flat()
-    .filter(d => { if (seen.has(d.id)) return false; seen.add(d.id); return true; })
+  const base = results.flat().filter(d => { if (seen.has(d.id)) return false; seen.add(d.id); return true; });
+  const extra = extraDocs.filter(d => { if (seen.has(d.id)) return false; seen.add(d.id); return true; });
+  extra.forEach(d => { d._extra = true; });
+
+  return base.concat(extra)
     .filter(d => {                                  // 실제 반경 밖(격자 모서리)은 제외 + 거리 재계산
       const dist = haversine(uLat, uLng, +d.y, +d.x);
       if (dist > radius) return false;
       d.distance = Math.round(dist);                // 내 위치 기준 거리로 덮어쓰기
       return true;
     })
-    .map(mapDoc);
+    .map(mapDoc)
+    .filter(r => !r.extra || isEvening(r));         // 키워드가 엉뚱하게 잡은 곳은 버린다
 }
 
 function mapDoc(d) {
@@ -1648,16 +1739,17 @@ function mapDoc(d) {
     addr: d.road_address_name || d.address_name || "",
     lat: +d.y,                                    // 길찾기 링크용 좌표
     lng: +d.x,
+    ...(d._extra ? { extra: true } : {}),         // 술집 칩 보강분 표시(catMatch 참고)
   };
 }
 
 function bucketOf(catName, group) {
   if (group === "CE7") return "카페";
   const s = catName || "";
-  // 술집/주점류는 업종이 한식·일식 등으로 잡혀도 무조건 '기타'로 분류
+  // 술집/주점류는 업종이 한식·일식 등으로 잡혀도 무조건 '술집'으로 분류
   if (s.includes("술집") || s.includes("주점") || s.includes("호프") || s.includes("포장마차") ||
       s.includes("이자카야") || s.includes("와인") || s.includes("칵테일") || s.includes("바(BAR)") ||
-      s.includes("맥주") || s.includes("막걸리") || s.includes("바(bar)")) return "기타";
+      s.includes("맥주") || s.includes("막걸리") || s.includes("바(bar)")) return "술집";
   if (s.includes("분식")) return "분식";
   if (s.includes("일식") || s.includes("초밥") || s.includes("돈까스") || s.includes("돈가스") || s.includes("일본")) return "일식";
   if (s.includes("중식") || s.includes("중국")) return "중식";
@@ -1670,12 +1762,12 @@ function bucketOf(catName, group) {
 }
 
 const CAT_ICON = { 한식:"🍚", 중식:"🥡", 일식:"🍣", 양식:"🍝", 분식:"🍢",
-  아시안:"🍜", 치킨:"🍗", 카페:"☕", 멕시칸:"🌮", 샐러드:"🥗", 편의점:"🏪" };
+  아시안:"🍜", 치킨:"🍗", 카페:"☕", 멕시칸:"🌮", 샐러드:"🥗", 편의점:"🏪", 술집:"🍺" };
 
 // 카테고리 → 캡슐 색
 const CAT_COLOR = { 한식:"#ff6b5e", 중식:"#ffce4a", 일식:"#5b9bff", 양식:"#5ed16a",
   분식:"#ff7eb6", 아시안:"#3fd0c9", 치킨:"#ff9f43", 카페:"#b07a52",
-  멕시칸:"#f76d3c", 샐러드:"#7bd66a", 편의점:"#54a0ff", 기타:"#a98bf0" };
+  멕시칸:"#f76d3c", 샐러드:"#7bd66a", 편의점:"#54a0ff", 술집:"#e0a63c", 기타:"#a98bf0" };
 function colorFor(cat) { return CAT_COLOR[cat] || "#a98bf0"; }
 
 /* ============================================================
@@ -2024,7 +2116,9 @@ function fallbackMsg(err) {
 
 // ---- 돔에 캡슐 채우기 ----
 function fillDome(list) {
-  assignRarity(POOL);        // 등급은 돔에 담긴 10여 개가 아니라 반경 전체 기준
+  // 등급은 돔에 담긴 10여 개가 아니라 반경 전체 기준.
+  // 술집 보강분은 술집 칩일 때만 넣는다 — 안 그러면 점심 쪽 등급까지 바뀐다.
+  assignRarity(selectedCats.has("술집") ? POOL : POOL.filter(r => !r.extra));
   restos = list || poolForCat();
   winner = null;
   tray.innerHTML = '<span class="tray-lip"></span>';
@@ -2053,7 +2147,8 @@ function restoKey(r) {
 
 // ---- 손잡이 돌리기 → 캡슐 배출 ----
 function crank() {
-  if (state !== STATE.READY || !restos.length) return;
+  if (state !== STATE.READY) return;
+  if (!restos.length) { setHint(t("catEmpty")); return; }   // 고른 메뉴가 근처에 없다
   state = STATE.CRANKING;
   setHint("");
   buzz(20);
