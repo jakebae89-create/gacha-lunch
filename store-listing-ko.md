@@ -132,3 +132,24 @@ https://jakebae89-create.github.io/gacha-lunch/privacy.html
 4. "톡 눌러 열면 오늘의 식당 당첨"
 5. "드문 가게일수록 높은 등급"
 6. "친구와 만날 중간지점도 뽑아드려요"
+
+---
+
+## 출시 노트 — Android 1.0.18 (versionCode 19)
+
+플레이 콘솔 "새 버전 만들기 → 출시 노트"에 그대로 붙여 넣는다(언어별 500자 이내).
+iOS 1.0.4와 같은 변경이다. 커밋 기록상(2026-10-14) 1.0.17(18)은 Play에 올라가지 않았으므로,
+9/27의 중복 뽑기 1차 수정도 이 버전에 함께 담긴다.
+
+```
+<ko-KR>
+- 뽑았던 식당이 다시 나오던 문제를 고쳤습니다. 이제 주변 식당을 한 번씩 다 볼 때까지 같은 곳이 나오지 않고, 앱을 껐다 켜도 이어집니다.
+- 첫 화면을 단순하게 정리했습니다. 저장한 맛집과 뽑은 기록은 오른쪽 위 기록 버튼에서 볼 수 있습니다.
+- 저녁 메뉴로 '술집'을 골라 뽑을 수 있습니다. 주변 술집과 고깃집이 함께 담깁니다.
+</ko-KR>
+<en-US>
+- Fixed places repeating. You now see every restaurant nearby once before any place repeats, even after closing and reopening the app.
+- Simplified the main screen. Your saved and drawn places are under the history button at the top right.
+- New "Bars" filter for dinner: draws from nearby bars and Korean BBQ places.
+</en-US>
+```
