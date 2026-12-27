@@ -40,7 +40,10 @@ workflows:
         XCODE_SCHEME: "App"
         APP_STORE_APP_ID: 6799631769 # App Store Connect > 앱 > 앱 정보 > Apple ID
       node: 20
-      xcode: latest
+      # latest로 두지 말 것. Xcode 27(iOS 27 SDK)로 만들면 UIScene이 없는 앱은 실행 즉시 종료되고,
+      # Capacitor 7 pod(최소 iOS 14.0)은 빌드부터 막힌다. 2027년 4월부터는 iOS 27 SDK가 업로드 필수라
+      # 그 전에 Capacitor 8.5 이상 + SceneDelegate로 옮긴 뒤 이 고정을 풀 것.
+      xcode: 26.6
       cocoapods: default
 
     scripts:
