@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-skin="real">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -19,7 +19,10 @@
     --bg-top: #fff3f2;
     --bg-bot: #ffe3c0;
     --red: #ff6b5e;
+    --red-hi: #ff8a7e;
     --red-deep: #e8503f;
+    --rgb: 255,107,94;      /* --red, --red-deep의 rgba()용 값 */
+    --rgbd: 232,80,63;
     --yellow: #ffd34e;
     --cream: #fff7ec;
     --ink: #3a2b2b;
@@ -51,7 +54,7 @@
   }
   #title h1 {
     margin: 0; font-size: 1.3rem; font-weight: 900; letter-spacing: .5px;
-    color: var(--red-deep); text-shadow: 0 2px 0 #fff, 0 3px 6px rgba(232,80,63,.2);
+    color: var(--red-deep); text-shadow: 0 2px 0 #fff, 0 3px 6px rgba(var(--rgbd),.2);
   }
   #title p { margin: 3px 0 0; font-size: .76rem; color: var(--muted); }
 
@@ -61,7 +64,7 @@
     width: 40px; height: 40px; border-radius: 12px; cursor: pointer;
     font-size: 1.05rem; line-height: 1; pointer-events: auto;
     background: #fff; color: var(--ink);
-    border: 2px solid rgba(232,80,63,.25); box-shadow: 0 3px 8px rgba(0,0,0,.1);
+    border: 2px solid rgba(var(--rgbd),.25); box-shadow: 0 3px 8px rgba(0,0,0,.1);
     transition: transform .06s;
   }
   #keyBtn:active { transform: scale(.92); }
@@ -72,7 +75,7 @@
     height: 40px; padding: 0 12px; border-radius: 12px; cursor: pointer;
     font-family: inherit; font-size: .82rem; font-weight: 900; line-height: 1;
     pointer-events: auto; background: #fff; color: var(--red-deep);
-    border: 2px solid rgba(232,80,63,.25); box-shadow: 0 3px 8px rgba(0,0,0,.1);
+    border: 2px solid rgba(var(--rgbd),.25); box-shadow: 0 3px 8px rgba(0,0,0,.1);
     transition: transform .06s;
   }
   #langBtn:active { transform: scale(.92); }
@@ -83,7 +86,7 @@
     height: 40px; padding: 0 12px; border-radius: 12px; cursor: pointer;
     font-family: inherit; font-size: .82rem; font-weight: 900; line-height: 1;
     pointer-events: auto; background: #fff; color: var(--red-deep);
-    border: 2px solid rgba(232,80,63,.25); box-shadow: 0 3px 8px rgba(0,0,0,.1);
+    border: 2px solid rgba(var(--rgbd),.25); box-shadow: 0 3px 8px rgba(0,0,0,.1);
     transition: transform .06s;
   }
   #quizBtn:active { transform: scale(.92); }
@@ -94,7 +97,7 @@
     width: 40px; height: 40px; border-radius: 12px; cursor: pointer;
     font-size: 1.05rem; line-height: 1; pointer-events: auto;
     background: #fff; color: var(--ink);
-    border: 2px solid rgba(232,80,63,.25); box-shadow: 0 3px 8px rgba(0,0,0,.1);
+    border: 2px solid rgba(var(--rgbd),.25); box-shadow: 0 3px 8px rgba(0,0,0,.1);
     transition: transform .06s;
   }
   #dexBtn:active { transform: scale(.92); }
@@ -110,7 +113,7 @@
   #geoNotice {
     position: fixed; left: 12px; right: 12px; bottom: calc(14px + var(--ad-h) + env(safe-area-inset-bottom));
     z-index: 90; background: #fff; border-radius: 16px; padding: 16px 18px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.18); border: 2px solid rgba(232,80,63,.2);
+    box-shadow: 0 10px 30px rgba(0,0,0,.18); border: 2px solid rgba(var(--rgbd),.2);
     text-align: center; max-width: 460px; margin: 0 auto;
   }
   #geoNotice .gn-title { font-size: .98rem; font-weight: 900; color: var(--red-deep); }
@@ -118,58 +121,31 @@
   #geoNotice .gn-close {
     margin-top: 12px; font-family: inherit; font-size: .84rem; font-weight: 900; cursor: pointer;
     padding: 9px 20px; border-radius: 11px; border: none; color: #fff;
-    background: linear-gradient(180deg, #ff8a7e, var(--red));
-  }
-
-  /* 카테고리 칩 바 */
-  #cats {
-    position: fixed; top: calc(58px + env(safe-area-inset-top)); left: 0; right: 0;
-    z-index: 50; display: flex; gap: 7px; justify-content: center; flex-wrap: wrap;
-    padding: 0 12px; pointer-events: none;
-  }
-  #cats .chip {
-    pointer-events: auto; font-family: inherit; font-size: .8rem; font-weight: 800;
-    padding: 6px 13px; border-radius: 999px; cursor: pointer;
-    background: #fff; color: var(--muted);
-    border: 2px solid rgba(0,0,0,.06); box-shadow: 0 2px 5px rgba(0,0,0,.06);
-    transition: background .15s, color .15s, border-color .15s, transform .05s;
-  }
-  #cats .chip:active { transform: scale(.94); }
-  #cats .chip.active {
-    background: var(--red); color: #fff; border-color: var(--red);
-    box-shadow: 0 4px 12px rgba(255,107,94,.4);
-  }
-  /* 칩이 9개라 좁은 폰에서는 영어 이름이 세 줄로 넘쳐 돔을 가린다 — 여백만 줄여 두 줄에 맞춘다 */
-  @media (max-width: 400px) {
-    #cats { gap: 6px; }
-    #cats .chip { padding: 6px 11px; }
-  }
-  @media (max-width: 340px) {                   /* 320px급 기기 */
-    #cats { gap: 5px; padding: 0 8px; }
-    #cats .chip { padding: 5px 8px; font-size: .74rem; }
+    background: linear-gradient(180deg, var(--red-hi), var(--red));
   }
 
   /* ===== 무대 (가챠 머신 중앙 배치) ===== */
   #stage {
     position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
-    /* 머신이 세로 중앙 정렬이라 하단 패딩의 절반만큼만 올라간다.
-       배너 높이만큼 실제로 띄우려면 --ad-h를 두 배로 넣어야 한다. */
-    padding-bottom: calc(40px + var(--ad-h) * 2);
+    /* 위는 제목 줄, 아래는 버튼들과 광고 배너 자리.
+       남은 높이보다 기계가 크면 fitMachine이 기계를 줄인다. */
+    padding-top: calc(62px + env(safe-area-inset-top));
+    padding-bottom: calc(184px + var(--ad-h) + env(safe-area-inset-bottom));
   }
   /* 머신 바닥 그림자 */
-  #machine::before {
+  .machine::before {
     content: ""; position: absolute; left: 50%; bottom: -22px; transform: translateX(-50%);
     width: 78%; height: 26px; border-radius: 50%;
     background: radial-gradient(closest-side, rgba(120,70,60,.32), transparent 75%);
     z-index: -1;
   }
 
-  #machine {
+  .machine {
     position: relative; width: min(330px, 86vw);
     animation: bob 4s ease-in-out infinite;
   }
   @keyframes bob { 50% { transform: translateY(-7px); } }
-  #machine.shake { animation: mshake .09s linear 0s 9; }
+  .machine.shake { animation: mshake .09s linear 0s 9; }
   @keyframes mshake {
     0%,100% { transform: translate(0,0) rotate(0); }
     25% { transform: translate(-2px,1px) rotate(-.5deg); }
@@ -229,7 +205,7 @@
     position: relative; margin: 0 2px; padding: 16px 18px 20px;
     border-radius: 14px 14px 22px 22px;
     background: linear-gradient(180deg, var(--red) 0%, var(--red-deep) 100%);
-    box-shadow: inset 0 3px 4px rgba(255,255,255,.3), inset 0 -8px 14px rgba(0,0,0,.22), 0 8px 18px rgba(232,80,63,.3);
+    box-shadow: inset 0 3px 4px rgba(255,255,255,.3), inset 0 -8px 14px rgba(0,0,0,.22), 0 8px 18px rgba(var(--rgbd),.3);
   }
   .brand {
     margin: 0 auto 12px; width: max-content;
@@ -276,7 +252,7 @@
     background: #6f7889; box-shadow: 0 0 0 4px rgba(255,255,255,.5);
   }
   .knob.spin { transform: rotate(540deg); }
-  #machine.ready .knob { animation: knobnudge 1.6s ease-in-out infinite; }
+  .machine.ready .knob { animation: knobnudge 1.6s ease-in-out infinite; }
   @keyframes knobnudge {
     0%,88%,100% { box-shadow: 0 5px 10px rgba(0,0,0,.3), inset 0 2px 3px rgba(255,255,255,.85), inset 0 -4px 6px rgba(0,0,0,.2); }
     94% { box-shadow: 0 0 0 5px rgba(255,211,78,.6), 0 5px 10px rgba(0,0,0,.3); }
@@ -415,45 +391,66 @@
   .btn {
     pointer-events: auto;
     padding: 14px 28px; font-size: 1.02rem; font-weight: 900; font-family: inherit;
-    color: #fff; background: linear-gradient(180deg, #ff8a7e, var(--red));
+    color: #fff; background: linear-gradient(180deg, var(--red-hi), var(--red));
     border: none; border-radius: 16px; cursor: pointer;
-    box-shadow: 0 8px 20px rgba(255,107,94,.4), inset 0 1px 0 rgba(255,255,255,.5);
+    box-shadow: 0 8px 20px rgba(var(--rgb),.4), inset 0 1px 0 rgba(255,255,255,.5);
     transition: transform .06s, box-shadow .2s, opacity .2s;
   }
   .btn:active { transform: scale(.96); }
   .btn.ghost {
     background: #fff; color: var(--red-deep);
-    box-shadow: 0 4px 12px rgba(0,0,0,.1), inset 0 0 0 2px rgba(232,80,63,.25);
+    box-shadow: 0 4px 12px rgba(0,0,0,.1), inset 0 0 0 2px rgba(var(--rgbd),.25);
     font-size: .9rem; padding: 11px 20px;
   }
   .hidden { display: none !important; }
 
-  /* 검색 반경 선택 칩 */
-  .radius-bar {
-    pointer-events: auto; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-    justify-content: center;
+  /* 뽑기 조건(음식·거리) 요약 버튼 — 누르면 아래에서 선택창이 올라온다 */
+  .pick-bar {
+    pointer-events: auto; font-family: inherit; cursor: pointer; width: 100%; max-width: 320px; min-height: 44px;
+    display: flex; align-items: center; padding: 0 14px 0 16px; border-radius: 14px;
+    background: #fff; color: var(--ink); border: none; font-size: .9rem; font-weight: 800;
+    box-shadow: 0 3px 10px rgba(0,0,0,.09); transition: transform .06s;
   }
-  #radiusBarResult { margin: 14px 0 4px; }
-  .radius-bar .rlabel {
-    font-size: .8rem; font-weight: 800; color: var(--muted); margin-right: 2px;
+  .pick-bar:active { transform: scale(.98); }
+  .pick-bar .pb-cat { flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pick-bar .pb-dist { flex: none; padding: 0 10px 0 12px; border-left: 1.5px solid rgba(0,0,0,.12); color: var(--red-deep); }
+  .pick-bar svg { flex: none; color: var(--muted); }
+  #result .pick-bar { max-width: none; margin-top: 16px; box-shadow: none; background: rgba(var(--rgbd),.07); }
+
+  /* 아래에서 올라오는 선택창 — 뽑기 조건·기계 디자인이 같이 쓴다 */
+  .sheet-wrap { position: fixed; inset: 0; z-index: 87; display: flex; align-items: flex-end; justify-content: center; }
+  .sheet-wrap .backdrop { position: absolute; inset: 0; background: rgba(40,30,50,.45); }
+  .sheet {
+    position: relative; width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto;
+    padding: 20px 20px calc(18px + var(--ad-h) + env(safe-area-inset-bottom));
+    background: var(--cream); border-radius: 24px 24px 0 0; box-shadow: 0 -10px 40px rgba(40,30,50,.25);
+    animation: sheetup .26s cubic-bezier(.2,.9,.3,1);
   }
-  .radius-bar .rchip {
-    font-family: inherit; font-size: .8rem; font-weight: 800; cursor: pointer;
-    padding: 6px 12px; border-radius: 999px; background: #fff; color: var(--muted);
-    border: 2px solid rgba(0,0,0,.06); box-shadow: 0 2px 5px rgba(0,0,0,.06);
-    transition: background .15s, color .15s, border-color .15s, transform .05s;
+  @keyframes sheetup { from { transform: translateY(100%); } }
+  .sheet > .btn { width: 100%; margin-top: 20px; }
+  .sheet > .btn:disabled { background: rgba(0,0,0,.08); color: var(--muted); box-shadow: none; cursor: default; }
+  .pick-head { margin: 20px 0 10px; font-size: .86rem; font-weight: 900; color: var(--ink); }
+  .pick-head small { margin-left: 6px; font-size: .74rem; font-weight: 700; color: var(--muted); }
+  #pickCats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pick-cat {
+    font-family: inherit; cursor: pointer; min-height: 46px; padding: 0 4px; border-radius: 13px; border: none;
+    background: #fff; color: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.07); font-size: .88rem; font-weight: 800;
+    transition: background .15s, color .15s;
   }
-  .radius-bar .rchip:active { transform: scale(.94); }
-  .radius-bar .rchip.active {
-    background: var(--red); color: #fff; border-color: var(--red);
-    box-shadow: 0 4px 12px rgba(255,107,94,.4);
+  .pick-cat[aria-pressed="true"] { background: var(--red); color: #fff; box-shadow: none; }
+  /* 거리는 하나만 고르니 이어진 막대 하나로 */
+  #pickDist { display: flex; padding: 4px; border-radius: 14px; background: rgba(0,0,0,.07); }
+  #pickDist button {
+    flex: 1; font-family: inherit; cursor: pointer; min-height: 40px; padding: 0; border: none; border-radius: 11px;
+    background: none; color: var(--muted); font-size: .85rem; font-weight: 800; transition: background .15s, color .15s;
   }
+  #pickDist button[aria-pressed="true"] { background: #fff; color: var(--red-deep); box-shadow: 0 2px 6px rgba(0,0,0,.14); }
 
   /* 검색 로딩 */
   #loader { display: flex; flex-direction: column; align-items: center; gap: 12px; }
   .spinner {
     width: 44px; height: 44px; border-radius: 50%;
-    border: 4px solid rgba(232,80,63,.18); border-top-color: var(--red);
+    border: 4px solid rgba(var(--rgbd),.18); border-top-color: var(--red);
     animation: spin .8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -497,15 +494,9 @@
   /* 저장된 상태 — 눌러서 해제할 수 있다는 걸 색으로 보여준다 */
   #result .actbtn.saved { background: #fff4e0; color: #b8770a; border-color: rgba(240,169,27,.45); }
 
-  /* 뽑기에서 제외 — 자주 쓰는 동작이 아니라 조용한 텍스트 링크로 둔다 */
-  #result .quietbtn {
-    display: block; margin: 10px auto 0; font-family: inherit; cursor: pointer;
-    background: none; border: none; padding: 4px 8px;
-    font-size: .76rem; font-weight: 700; color: var(--muted); text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  #result .quietbtn:active { transform: scale(.95); }
-  #result .quietbtn.done { color: #2f8f43; text-decoration: none; }
+  /* 뽑기에서 제외 — 다른 버튼과 같은 크기로 한 줄을 다 쓴다 */
+  #result #blockBtn { width: 100%; margin-top: 8px; color: var(--muted); }
+  #result #blockBtn.done { color: #2f8f43; }
 
   /* 길찾기 + 카카오맵을 항상 한 줄에. 둘이 폭을 반씩 나눠 갖는다 */
   #result .place-extra { margin-top: 16px; display: flex; flex-wrap: nowrap; gap: 8px; justify-content: center; }
@@ -518,7 +509,7 @@
   #result .routelink.hidden { display: none; }
   #result .row { display: flex; gap: 8px; margin-top: 8px; justify-content: center; flex-wrap: nowrap; }
 
-  /* 결과 화면의 버튼 6개는 크기를 하나로 맞춘다 — 구분은 색으로만 한다.
+  /* 결과 화면의 버튼 7개는 크기를 하나로 맞춘다 — 구분은 색으로만 한다.
      크기를 여기서 한 번에 잡으므로 개별 규칙에 padding·font-size를 다시 쓰지 말 것 */
   #result .placelink,
   #result .row .btn,
@@ -528,7 +519,7 @@
     min-height: 42px; padding: 6px 8px; border-radius: 12px;
     font-size: .82rem; font-weight: 900; line-height: 1.25; white-space: nowrap;
   }
-  /* 320px급 기기 + 영문에서만 글자가 버튼 모서리에 닿는다. 여섯 개를 같이 줄여 크기는 그대로 맞춘다 */
+  /* 320px급 기기 + 영문에서만 글자가 버튼 모서리에 닿는다. 일곱 개를 같이 줄여 크기는 그대로 맞춘다 */
   @media (max-width: 360px) {
     #result .placelink,
     #result .row .btn,
@@ -590,7 +581,7 @@
   .dex-stat.ssr .ds-n { color: #d78f06; }
   .dex-stat.sr  { border-color: rgba(155,107,240,.4); }
   .dex-stat.sr .ds-n { color: #7d4fd6; }
-  .dex-stat.fav { border-color: rgba(232,80,63,.35); }
+  .dex-stat.fav { border-color: rgba(var(--rgbd),.35); }
   .dex-stat.fav .ds-n { color: var(--red-deep); }
 
   .dex-tabs { display: flex; gap: 6px; margin: 14px 0 10px; }
@@ -657,7 +648,7 @@
   .meet-item .mi-name { font-size: .9rem; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .meet-item .mi-sub { font-size: .72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
   .meet-item .mi-del {
-    border: none; background: rgba(232,80,63,.1); color: var(--red-deep);
+    border: none; background: rgba(var(--rgbd),.1); color: var(--red-deep);
     width: 26px; height: 26px; border-radius: 8px; cursor: pointer; font-weight: 900; font-size: .9rem; flex: none;
   }
   .meet-empty { font-size: .82rem; color: var(--muted); text-align: center; padding: 14px 0; }
@@ -736,9 +727,260 @@
   #spotBadge .sb-name { font-size: .82rem; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #spotBadge .sb-clear {
     flex: none; border: none; cursor: pointer; width: 22px; height: 22px; border-radius: 50%;
-    background: rgba(232,80,63,.1); color: var(--red-deep); font-weight: 900; font-size: .78rem; line-height: 1;
+    background: rgba(var(--rgbd),.1); color: var(--red-deep); font-weight: 900; font-size: .78rem; line-height: 1;
   }
   #spotBadge .sb-clear:active { transform: scale(.9); }
+
+  /* ============================================================
+     기계 디자인(스킨)
+     ------------------------------------------------------------
+     data-skin = 색, data-form = 모양(box / globe / slim / classic).
+     html[data-skin]은 화면 전체 색을, .machine[data-skin]은 기계 색을 정한다.
+     색을 .machine에도 따로 거는 이유는 고르기 화면의 미리보기가
+     진짜 기계를 복제해 줄인 것이라, 한 화면에 여러 스킨이 함께 있기 때문이다.
+     ============================================================ */
+  html[data-skin="classic"], .machine[data-skin="classic"] {
+    --red: #ff6b5e; --red-hi: #ff8a7e; --red-deep: #e8503f; --rgb: 255,107,94; --rgbd: 232,80,63;
+  }
+  html[data-skin="real"], .machine[data-skin="real"] {
+    --red: #d8324f; --red-hi: #e8506a; --red-deep: #b82240; --rgb: 216,50,79; --rgbd: 184,34,64;
+    --shell: #fbfaf8; --shell-2: #e9e7e6; --shell-line: #d3d0d2; --mark: #1d1b20;
+    --glow: 150,140,255; --tank-1: #d9d8ff; --tank-2: #a9a6f2; --door-1: #fff; --door-2: #ccd3ff;
+    --poster-1: #fffdf4; --poster-2: #ffe2ea; --poster-ink: #3a2b36;
+  }
+  html[data-skin="dusk"], .machine[data-skin="dusk"] {
+    --red: #e0387f; --red-hi: #f55c9b; --red-deep: #b8215f; --rgb: 224,56,127; --rgbd: 184,33,95;
+    --shell: #35315a; --shell-2: #252244; --shell-line: #17152f; --mark: #ffe9f4;
+    --glow: 88,224,240; --tank-1: #5a55a0; --tank-2: #2c2960; --door-1: #d6fbff; --door-2: #5fd6e6;
+    --poster-1: #2a2450; --poster-2: #5b2a68; --poster-ink: #fff1f8;
+  }
+  html[data-skin="globe"], .machine[data-skin="globe"] {
+    --red: #2f7a5b; --red-hi: #439673; --red-deep: #1f5c43; --rgb: 47,122,91; --rgbd: 31,92,67;
+  }
+  html[data-skin="slim"], .machine[data-skin="slim"] {
+    --red: #2b59f0; --red-hi: #2b59f0; --red-deep: #1c3fb8; --rgb: 43,89,240; --rgbd: 28,63,184;
+    --line: #1b2030;
+  }
+  html[data-skin="real"]  { --bg-top: #f4f3fb; --bg-bot: #dcdcee; --cream: #faf9fd; --muted: #75707f; }
+  html[data-skin="dusk"]  { --cream: #fbf6fb; --muted: #7b6f85; }
+  html[data-skin="globe"] { --bg-top: #f3f7ee; --bg-bot: #cfe0cf; --cream: #f8faf3; --muted: #6d7a70; }
+  html[data-skin="slim"]  { --bg-top: #e8edf4; --bg-bot: #e8edf4; --cream: #f6f8fb; --muted: #667085; }
+  html[data-skin="real"] body, html[data-skin="globe"] body, html[data-skin="slim"] body {
+    background: linear-gradient(180deg, var(--bg-top), var(--bg-bot));
+  }
+  /* 위쪽을 밝게 남기는 건 상태표시줄 글씨가 어두운 색이라서다 */
+  html[data-skin="dusk"] body { background: linear-gradient(180deg, #ffd9dd 0%, #d99ac6 24%, #6a5596 58%, #2a2550 100%); }
+  html[data-skin="dusk"] #hint { color: #fff; text-shadow: 0 1px 4px rgba(20,10,50,.6); }
+  html[data-skin="dusk"] #loader > div:last-child { color: #fff !important; }
+  html:not([data-skin="classic"]) #title h1 { text-shadow: none; }
+
+  /* 기본형(classic)에는 없는 부품 */
+  .machine .poster, .machine .reader, .machine .knob-ring { display: none; }
+  .knob-wrap { position: relative; width: 76px; margin: 0 auto; }
+
+  /* 새 모양들은 배출구를 몸체 안에 넣는다. 캡슐도 그 자리로 떨어진다. */
+  .machine:not([data-form="classic"]) .capsule { width: var(--cap, 34px); height: var(--cap, 34px); }
+  .machine:not([data-form="classic"]) .gacha-tray { position: absolute; margin: 0; z-index: 2; }
+  .machine:not([data-form="classic"]) .dropping { animation-name: dropin; }
+  @keyframes dropin {
+    0%   { top: var(--sy); left: 50%; opacity: 0; transform: translate(-50%,-50%) scale(.5); }
+    15%  { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+    65%  { top: var(--dy); left: var(--dx); }
+    80%  { top: calc(var(--dy) - 5%); left: var(--dx); }
+    92%  { top: var(--dy); left: var(--dx); opacity: 1; }
+    100% { top: var(--dy); left: var(--dx); opacity: 0; }
+  }
+  /* 검색 전에는 색이 없는 빈 캡슐을 담아 둔다 */
+  .capsule.blank { --cc: #f4f4fa; }
+
+  /* ----- box: 요즘 매장에 있는 네모난 캡슐 머신 ----- */
+  .machine[data-form="box"] { --sy: 58%; --dx: 24%; --dy: 86%; }
+  .machine[data-form="box"] .gacha-head {
+    height: 214px; margin: 0 4px; border: none; border-radius: 20px 20px 8px 8px;
+    background: linear-gradient(180deg, var(--tank-1), var(--tank-2));
+    box-shadow: inset 0 0 26px rgba(255,255,255,.5), inset 0 0 0 1px rgba(255,255,255,.5);
+  }
+  .machine[data-form="box"] .gacha-head::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 16px; z-index: 2;
+    background: linear-gradient(180deg, var(--shell), var(--shell-2));
+    box-shadow: 0 1px 0 #fff, 0 3px 12px 2px rgba(var(--glow),.75);
+  }
+  .machine[data-form="box"] .gacha-head::after {            /* 투명 통에 비친 빛 */
+    left: 0; right: 0; top: 16px; bottom: 0; height: auto; border-radius: 0;
+    background: linear-gradient(100deg, rgba(255,255,255,.42) 0 5%, transparent 5.5% 92%, rgba(255,255,255,.25) 92.5%);
+  }
+  .machine[data-form="box"] .poster {
+    position: absolute; z-index: 1; top: 28px; left: 50%; transform: translateX(-50%);
+    width: 150px; height: 176px; padding: 9px 8px 0; text-align: center; overflow: hidden;
+    display: flex; flex-direction: column;
+    border: 4px solid #fff; border-radius: 5px; color: var(--poster-ink);
+    background: linear-gradient(180deg, var(--poster-1), var(--poster-2));
+    box-shadow: 0 0 5px 1px #fff, 0 0 22px 5px rgba(var(--glow),.85);
+  }
+  .poster .ps-top { font-size: .62rem; font-weight: 700; opacity: .75; }
+  .poster .ps-title { margin-top: 2px; font-size: 1.12rem; font-weight: 900; line-height: 1.15; letter-spacing: -.4px; word-break: keep-all; }
+  .poster svg { display: block; width: 100%; flex: 1; min-height: 0; }
+  .poster .ps-foot {
+    margin: 0 -8px; padding: 4px 2px; font-size: .6rem; font-weight: 800;
+    background: var(--red); color: #fff; white-space: nowrap;
+  }
+  .machine[data-form="box"] .gacha-neck {
+    height: 9px; margin: 0; border-radius: 4px;
+    background: linear-gradient(180deg, #fff, var(--shell-line)); box-shadow: none;
+  }
+  .machine[data-skin="dusk"] .gacha-neck { background: linear-gradient(180deg, #6a64a8, var(--shell-line)); }
+  .machine[data-form="box"] .gacha-body {
+    height: 228px; margin: 0; padding: 14px 0 0; border-radius: 4px 4px 12px 12px;
+    background: linear-gradient(180deg, var(--shell), var(--shell-2));
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.3), 0 10px 22px rgba(40,30,80,.2);
+  }
+  .machine[data-form="box"] .gacha-body::after {            /* 받침 */
+    content: ""; position: absolute; left: -5px; right: -5px; bottom: -9px; height: 15px; border-radius: 6px 6px 9px 9px;
+    background: linear-gradient(180deg, var(--shell), var(--shell-line)); box-shadow: 0 5px 10px rgba(40,30,80,.22);
+  }
+  .machine[data-form="box"] .coinslot {                     /* 가격 표시창 */
+    position: absolute; left: 20px; top: 30px; margin: 0; min-width: 0; width: 66px; height: 30px; border-radius: 5px;
+    background: #1c2430; border: 3px solid #3b4655; box-shadow: none; font-size: 0; letter-spacing: 0;
+  }
+  .machine[data-form="box"] .coinslot::before {
+    content: "FREE"; width: auto; height: auto; border: none;
+    font: 700 13px/1 Consolas, "Courier New", monospace; letter-spacing: 2px; color: #ff9d2e; text-shadow: 0 0 6px rgba(255,140,30,.8);
+  }
+  .machine[data-form="box"] .reader {                       /* 카드 단말기 */
+    display: block; position: absolute; right: 20px; top: 24px; width: 58px; height: 44px; border-radius: 9px;
+    background: linear-gradient(160deg, #353a48, #14161d); border: 3px solid var(--shell-line); box-shadow: 0 2px 4px rgba(0,0,0,.2);
+  }
+  .reader::before {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -11px;
+    border: 2px solid transparent; border-right-color: #aeb8d4; border-radius: 50%; box-shadow: 5px 0 0 -2px transparent, inset -3px 0 0 -1px #14161d, inset -5px 0 0 -1px #aeb8d4;
+  }
+  .machine[data-form="box"] .knob-wrap { width: 78px; padding: 12px 0; }
+  .machine[data-form="box"] .knob-ring { display: block; position: absolute; left: 50%; top: 50%; width: 112px; height: 112px; margin: -56px 0 0 -56px; }
+  .machine[data-form="box"] .knob {
+    width: 78px; height: 78px; border: none; background: linear-gradient(160deg, #fff, #dcdadd);
+    box-shadow: 0 3px 7px rgba(0,0,0,.28), inset 0 0 0 1px #fff;
+  }
+  .machine[data-form="box"] .knob::after {
+    width: 24px; height: 72px; border-radius: 9px; background: linear-gradient(90deg, #fff, #e4e2e5 60%, #c9c6cb);
+    box-shadow: 0 2px 5px rgba(0,0,0,.3); transform: rotate(38deg);
+  }
+  .machine:not([data-form="classic"]) .knob > .hub { display: none; }
+  .machine[data-form="box"] .knob-label {
+    position: absolute; right: 22px; bottom: 76px; margin: 0; letter-spacing: 0; font-size: .7rem; color: var(--mark); opacity: .7;
+  }
+  .machine[data-form="box"] .brand {
+    position: absolute; right: 20px; bottom: 27px; margin: 0; padding: 0; background: none; box-shadow: none; border-radius: 0;
+    font-size: 2.1rem; line-height: 1.1; letter-spacing: -1.5px; color: var(--mark);
+  }
+  html[lang="en"] .machine[data-form="box"] .brand { font-size: 1.45rem; letter-spacing: -.8px; }
+  .machine[data-form="box"] .gacha-tray {                   /* 불 들어오는 아치 배출구 */
+    left: 24px; bottom: 16px; width: 106px; height: 92px; border-radius: 53px 53px 8px 8px;
+    background: radial-gradient(circle at 50% 56%, var(--door-1) 0 20%, var(--door-2) 21% 23%, var(--door-1) 24% 36%, var(--door-2) 37% 39%, var(--door-1) 40%, var(--door-2) 100%);
+    box-shadow: 0 0 0 3px var(--shell-line), 0 0 18px rgba(var(--glow),.75);
+  }
+  .machine:not([data-form="classic"]) .tray-lip { display: none; }
+
+  /* ----- globe: 둥근 유리구 검볼 머신 ----- */
+  .machine[data-form="globe"] { --sy: 62%; --dx: 50%; --dy: 88%; --cap: 36px; }
+  .machine[data-form="globe"] .gacha-head {
+    width: 224px; height: 224px; margin: 14px auto 0; border-radius: 50%; border: 3px solid rgba(255,255,255,.9);
+    background: radial-gradient(circle at 32% 26%, #fff 0 4%, rgba(255,255,255,.5) 14%, rgba(255,255,255,.18) 45%, rgba(150,190,175,.35));
+    box-shadow: inset 0 -12px 26px rgba(40,90,70,.2), 0 6px 18px rgba(40,90,70,.18);
+  }
+  .machine[data-form="globe"] .gacha-head::after { display: none; }
+  .machine[data-form="globe"]::after {                      /* 뚜껑 */
+    content: ""; position: absolute; left: 50%; top: 0; width: 104px; height: 30px; margin-left: -52px; border-radius: 52px 52px 8px 8px;
+    background: linear-gradient(180deg, var(--red-hi), var(--red-deep)); box-shadow: inset 0 2px 2px rgba(255,255,255,.35);
+  }
+  .machine[data-form="globe"] .gacha-neck {
+    position: relative; width: 176px; height: 22px; margin: -16px auto 0; border-radius: 6px;
+    background: linear-gradient(90deg, #b98a3c, #f3d790 30%, #d9ae5b 60%, #a87a30); box-shadow: 0 2px 4px rgba(0,0,0,.18);
+  }
+  .machine[data-form="globe"] .gacha-body {
+    width: 204px; height: 248px; margin: 0 auto; padding: 11px 0 0; border-radius: 10px 10px 26px 26px;
+    background: linear-gradient(90deg, var(--red-deep), var(--red) 22%, var(--red-hi) 42%, var(--red) 66%, var(--red-deep));
+    box-shadow: 0 10px 20px rgba(30,70,50,.28);
+  }
+  .machine[data-form="globe"] .gacha-body::after {
+    content: ""; position: absolute; left: -16px; right: -16px; bottom: -8px; height: 16px; border-radius: 8px;
+    background: linear-gradient(90deg, #a87a30, #f3d790 30%, #d9ae5b 60%, #a87a30);
+  }
+  .machine[data-form="globe"] .brand { margin-bottom: 9px; padding: 3px 14px; background: #fdf6e3; color: var(--red-deep); box-shadow: 0 0 0 2px #d9ae5b; border-radius: 6px; }
+  .machine[data-form="globe"] .coinslot { display: none; }
+  .machine[data-form="globe"] .knob {
+    border: none; background: radial-gradient(circle at 36% 30%, #fff2c9, #dcb25f 55%, #a87a30);
+    box-shadow: 0 0 0 5px var(--red-deep), 0 4px 8px rgba(0,0,0,.3);
+  }
+  .machine[data-form="globe"] .knob::after { width: 60px; height: 16px; border-radius: 8px; background: linear-gradient(180deg, #fff5d8, #c99a48); }
+  .machine[data-form="globe"] .knob-label { margin-top: 8px; letter-spacing: 0; font-size: .7rem; line-height: 1.2; }
+  .machine[data-form="globe"] .gacha-tray {
+    left: 50%; bottom: 16px; width: 96px; height: 74px; margin-left: -48px; border-radius: 16px 16px 10px 10px;
+    background: linear-gradient(180deg, #143c2c, #24664a); box-shadow: 0 0 0 4px #d9ae5b, inset 0 5px 8px rgba(0,0,0,.4);
+  }
+
+  /* ----- slim: 선과 면만 남긴 미니멀 ----- */
+  .machine[data-form="slim"] { --sy: 60%; --dx: 50%; --dy: 88%; --cap: 38px; }
+  .machine[data-form="slim"] .gacha-head {
+    width: 250px; height: 222px; margin: 0 auto; border: 3px solid var(--line); border-bottom: none;
+    border-radius: 125px 125px 0 0; background: #fff; box-shadow: none;
+  }
+  .machine[data-form="slim"] .gacha-head::after { display: none; }
+  .machine[data-form="slim"] .capsule { border: 2.5px solid var(--line); box-shadow: none; background: linear-gradient(180deg, var(--cc) 0 50%, #fff 50%); }
+  .machine[data-form="slim"] .capsule::after { left: 0; right: 0; height: 2.5px; background: var(--line); }
+  .machine[data-form="slim"] .gacha-neck { width: 250px; height: 3px; margin: 0 auto; border-radius: 0; background: var(--line); box-shadow: none; }
+  .machine[data-form="slim"] .gacha-body {
+    width: 250px; height: 246px; margin: 0 auto; padding: 14px 0 0; border: 3px solid var(--line); border-top: none;
+    border-radius: 0 0 44px 44px; background: var(--red); box-shadow: none;
+  }
+  .machine[data-form="slim"] .brand { margin-bottom: 10px; padding: 0; background: none; box-shadow: none; color: #fff; font-size: 1.05rem; letter-spacing: 0; }
+  .machine[data-form="slim"] .coinslot { display: none; }
+  .machine[data-form="slim"] .knob { border: 3px solid var(--line); background: #fff; box-shadow: none; }
+  .machine[data-form="slim"] .knob::after { width: 14px; height: 56px; border-radius: 7px; background: var(--line); box-shadow: none; }
+  .machine[data-form="slim"].ready .knob { animation: none; }
+  .machine[data-form="slim"] .knob-label { letter-spacing: 0; font-size: .72rem; color: #fff; }
+  .machine[data-form="slim"] .gacha-tray {
+    left: 50%; bottom: 17px; width: 112px; height: 80px; margin-left: -56px; border: 3px solid var(--line); border-radius: 20px;
+    background: #fff; box-shadow: none;
+  }
+  .machine[data-form="slim"]::before { display: none; }
+
+  /* ----- 디자인 고르기 ----- */
+  #skinBtn {
+    position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 62px; z-index: 55;
+    width: 40px; height: 40px; padding: 0; border-radius: 12px; cursor: pointer; color: var(--red-deep);
+    display: flex; align-items: center; justify-content: center;
+    background: #fff; border: 2px solid rgba(var(--rgbd),.25); box-shadow: 0 3px 8px rgba(0,0,0,.1); transition: transform .06s;
+  }
+  #skinBtn:active { transform: scale(.92); }
+  /* 한 번에 하나씩 크게 보고 옆으로 넘긴다. 양옆에 다음 디자인이 살짝 보인다 */
+  #skinTrack {
+    display: flex; gap: 12px; margin: 16px -20px 0; padding: 0 14%; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x;
+  }
+  #skinTrack::-webkit-scrollbar { display: none; }
+  .skin-slide {
+    position: relative; flex: 0 0 100%; height: min(330px, 46vh); scroll-snap-align: center; overflow: hidden;
+    padding: 0; border: none; border-radius: 20px; cursor: pointer; opacity: .45; transition: opacity .2s;
+  }
+  .skin-slide.on { opacity: 1; }
+  .skin-slide[data-for="real"]    { background: #e4e3f2; }
+  .skin-slide[data-for="dusk"]    { background: linear-gradient(180deg, #d99ac6, #4b407c); }
+  .skin-slide[data-for="globe"]   { background: #dfeadb; }
+  .skin-slide[data-for="slim"]    { background: #dfe6f0; }
+  .skin-slide[data-for="classic"] { background: #ffe9d0; }
+  .skin-slide .machine {
+    position: absolute; left: 50%; top: 50%; width: 330px; margin-left: -165px; pointer-events: none;
+    transform: translateY(-50%) scale(min(.61, var(--fit, .61))); animation: none;
+  }
+  .skin-slide .machine * { animation: none !important; }
+  .skin-slide .capsule { opacity: 1; }
+  @media (max-height: 717px) { .skin-slide .machine { --fit: .5; } }
+  @media (max-height: 600px) { .skin-slide .machine { --fit: .42; } }
+  #skinName { margin-top: 14px; text-align: center; font-size: 1.08rem; font-weight: 900; color: var(--ink); }
+  #skinDots { display: flex; justify-content: center; gap: 7px; margin-top: 9px; }
+  #skinDots i { width: 7px; height: 7px; border-radius: 4px; background: rgba(0,0,0,.16); transition: width .2s, background .2s; }
+  #skinDots i.on { width: 20px; background: var(--red); }
+  #skinBox > .btn { margin-top: 16px; }
 </style>
 </head>
 <body>
@@ -751,17 +993,49 @@
   <button id="keyBtn" data-i18n-title="keyBtnTitle" title="카카오 API 키 설정">🔑</button>
   <button id="dexBtn" data-i18n-title="dexBtnTitle" title="뽑은 기록"><span>📖</span><b id="dexCount" class="hidden">0</b></button>
 
-  <div id="cats"></div>
+  <button id="skinBtn" data-i18n-title="skinTitle" title="기계 디자인 바꾸기">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="M5 11.5h14"/><circle cx="12" cy="16.3" r="1.9"/><path d="M8.5 8.2h.01M12 8.2h.01M15.5 8.2h.01" stroke-width="3" stroke-linecap="round"/></svg>
+  </button>
 
   <!-- 가챠 머신 -->
   <div id="stage">
-    <div id="machine">
+    <div id="machine" class="machine" data-skin="real" data-form="box">
       <div class="gacha-head" id="dome"></div>
+      <!-- 포스터 — 네모난 기계(box)에서만 보인다. 그림은 직접 그린 것이라 저작권 걱정이 없다 -->
+      <div class="poster" aria-hidden="true">
+        <div class="ps-top" data-i18n="posterTop">뭐 먹을지 고민될 땐</div>
+        <div class="ps-title" data-i18n="posterTitle">오늘의 한 끼</div>
+        <svg viewBox="0 0 130 84">
+          <g stroke="#3a2b36" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M31 12c4 0 6 3 8 6l13 23c3 6 0 11-6 11H16c-6 0-9-5-6-11l13-23c2-3 4-6 8-6z" fill="#fff"/>
+            <path d="M22 38h18v14H22z" fill="#2f4a3c"/>
+            <path d="M74 34h46c0 14-8 23-16 23H90c-8 0-16-9-16-23z" fill="#e8506a"/>
+            <path d="M77 34c0-7 7-10 12-8 3-6 14-6 17 0 6-2 12 2 12 8z" fill="#ffd873"/>
+            <path d="M104 25l12-17M109 26l13-15" fill="none"/>
+            <rect x="40" y="62" width="50" height="17" rx="8" fill="#fff"/>
+            <path d="M37 64c2-10 14-13 28-13s26 3 28 13c-9 4-47 4-56 0z" fill="#ff9d6b"/>
+            <path d="M52 53l-4 12M65 51l-3 15M78 53l-2 13" stroke="#fff" fill="none"/>
+          </g>
+          <g fill="#3a2b36">
+            <circle cx="25" cy="31" r="1.9"/><circle cx="37" cy="31" r="1.9"/>
+            <circle cx="91" cy="43" r="1.9"/><circle cx="103" cy="43" r="1.9"/>
+            <circle cx="59" cy="71" r="1.8"/><circle cx="71" cy="71" r="1.8"/>
+          </g>
+          <g fill="none" stroke="#3a2b36" stroke-width="1.8" stroke-linecap="round">
+            <path d="M29 33q2 2 4 0M95 46q2 2 4 0M63 73q2 2 4 0"/>
+          </g>
+        </svg>
+        <div class="ps-foot" data-i18n="posterFoot">내 주변 식당 랜덤 뽑기</div>
+      </div>
       <div class="gacha-neck"></div>
       <div class="gacha-body">
         <div class="brand" data-i18n="brand">가챠밥</div>
         <div class="coinslot">INSERT</div>
-        <div class="knob" id="knob"><span class="hub"></span></div>
+        <div class="reader" aria-hidden="true"></div>
+        <div class="knob-wrap">
+          <svg class="knob-ring" viewBox="0 0 112 112" aria-hidden="true"><path d="M26 24A44 44 0 1 1 13 64" fill="none" stroke="var(--red)" stroke-width="13"/><path d="M1 67L25 67L11 45z" fill="var(--red)"/></svg>
+          <div class="knob" id="knob"><span class="hub"></span></div>
+        </div>
         <div class="knob-label" data-i18n="knobLabel">PUSH ▸ 돌리기</div>
       </div>
       <div class="gacha-tray" id="tray"><span class="tray-lip"></span></div>
@@ -778,13 +1052,10 @@
       <span class="sb-name"></span>
       <button class="sb-clear" id="spotClearBtn" data-i18n-title="spotClearTitle" title="내 위치로 되돌리기">✕</button>
     </div>
-    <div id="radiusBar" class="radius-bar">
-      <button class="rchip" data-r="500">500m</button>
-      <button class="rchip active" data-r="1000">1km</button>
-      <button class="rchip" data-r="2000">2km</button>
-      <button class="rchip" data-r="3000">3km</button>
-      <button class="rchip" data-r="5000">5km</button>
-    </div>
+    <button id="pickBar" class="pick-bar" aria-haspopup="dialog">
+      <span class="pb-cat"></span><span class="pb-dist"></span>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
     <button class="btn" id="searchBtn" data-i18n="searchBtn">내 주변 식당 검색</button>
     <div id="btnRow">
       <button class="btn ghost" id="spotBtn" data-i18n="spotBtn">다른 동네에서 정하기</button>
@@ -881,6 +1152,33 @@
     </div>
   </div>
 
+  <!-- 기계 디자인 고르기 -->
+  <div id="skinWrap" class="sheet-wrap hidden">
+    <div class="backdrop"></div>
+    <div id="skinBox" class="sheet" role="dialog" aria-modal="true">
+      <button id="skinClose" class="meet-x" data-i18n-title="closeTitle" title="닫기">✕</button>
+      <div class="meet-title" data-i18n="skinTitle">기계 디자인 바꾸기</div>
+      <div id="skinTrack"></div>
+      <div id="skinName" aria-live="polite"></div>
+      <div id="skinDots" aria-hidden="true"></div>
+      <button class="btn" id="skinUse"></button>
+    </div>
+  </div>
+
+  <!-- 뽑기 조건(음식·거리) -->
+  <div id="pickWrap" class="sheet-wrap hidden">
+    <div class="backdrop"></div>
+    <div class="sheet" role="dialog" aria-modal="true">
+      <button id="pickClose" class="meet-x" data-i18n-title="closeTitle" title="닫기">✕</button>
+      <div class="meet-title" data-i18n="pickTitle">뭘 뽑아볼까요?</div>
+      <div class="pick-head"><span data-i18n="pickFood">음식</span><small data-i18n="pickMulti">여러 개 고를 수 있어요</small></div>
+      <div id="pickCats"></div>
+      <div class="pick-head"><span data-i18n="pickDist">검색 범위</span><small id="pickWalk"></small></div>
+      <div id="pickDist"></div>
+      <button class="btn" id="pickApply"></button>
+    </div>
+  </div>
+
   <!-- 뽑은 기록(도감) + 제외 목록 -->
   <div id="dexWrap" class="hidden">
     <div class="backdrop"></div>
@@ -926,14 +1224,11 @@
         <button class="actbtn" id="favBtn" data-i18n="favBtn">맛집으로 저장</button>
         <button class="actbtn" id="shareBtn" data-i18n="shareBtn">공유하기</button>
       </div>
-      <button class="quietbtn" id="blockBtn" data-i18n="blockBtn">이곳 뽑기에서 제외</button>
-      <div id="radiusBarResult" class="radius-bar">
-          <button class="rchip" data-r="500">500m</button>
-        <button class="rchip" data-r="1000">1km</button>
-        <button class="rchip" data-r="2000">2km</button>
-        <button class="rchip" data-r="3000">3km</button>
-        <button class="rchip" data-r="5000">5km</button>
-      </div>
+      <button class="actbtn" id="blockBtn" data-i18n="blockBtn">이곳 뽑기에서 제외</button>
+      <button id="pickBarResult" class="pick-bar" aria-haspopup="dialog">
+        <span class="pb-cat"></span><span class="pb-dist"></span>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
     </div>
   </div>
 
@@ -996,6 +1291,13 @@ const I18N = {
     quizBtnTitle: "기다리면서 퀴즈 풀기",
     loading: "주변 식당을 캡슐에 담는 중…",
     closeTitle: "닫기",
+    skinTitle: "기계 디자인 바꾸기",
+    skinUse: "이 디자인으로 쓰기", skinNow: "지금 쓰는 디자인",
+    pickTitle: "뭘 뽑아볼까요?", pickFood: "음식", pickMulti: "여러 개 고를 수 있어요", pickDist: "검색 범위", pickWalk: m => m > 3000 ? "차로 갈 만한 거리" : `걸어서 약 ${Math.round(m / 67)}분 이내`,
+    pickApply: "이대로 정하기", pickSearch: "이 범위로 다시 검색",
+    pickAll: "모든 음식", pickMore: (first, n) => `${first} 외 ${n}가지`, pickWithin: d => `${d} 이내`,
+    skinNames: { real: "캡슐 머신", dusk: "노을 네온", globe: "빈티지 검볼", slim: "미니멀", classic: "클래식" },
+    posterTop: "뭐 먹을지 고민될 땐", posterTitle: "오늘의 한 끼", posterFoot: "내 주변 식당 랜덤 뽑기",
     delTitle: "삭제",
 
     geoTitle: "🇰🇷 한국에서만 사용할 수 있어요",
@@ -1118,6 +1420,13 @@ const I18N = {
     quizBtnTitle: "Play a quiz while you wait",
     loading: "Loading nearby restaurants…",
     closeTitle: "Close",
+    skinTitle: "Change machine design",
+    skinUse: "Use this design", skinNow: "Current design",
+    pickTitle: "What are you in the mood for?", pickFood: "Food", pickMulti: "Choose as many as you like", pickDist: "Search range", pickWalk: m => m > 3000 ? "a short drive" : `about ${Math.round(m / 67)} min on foot`,
+    pickApply: "Done", pickSearch: "Search this range",
+    pickAll: "All food", pickMore: (first, n) => `${first} + ${n} more`, pickWithin: d => `Within ${d}`,
+    skinNames: { real: "Capsule machine", dusk: "Neon dusk", globe: "Vintage gumball", slim: "Minimal", classic: "Classic" },
+    posterTop: "Can't decide?", posterTitle: "Today's meal", posterFoot: "Random spots near you",
     delTitle: "Remove",
 
     geoTitle: "🇰🇷 Works in South Korea only",
@@ -1259,7 +1568,7 @@ function setLang(next) {
   LANG = next;
   try { localStorage.setItem(LANG_LS, LANG); } catch (e) {}
   applyI18n();
-  buildCats();
+  syncPick();
   const dw = $("#dexWrap");
   if (dw && !dw.classList.contains("hidden")) renderDex();   // 열려 있으면 목록도 새 언어로
   if (state === STATE.READY) setHint(t("hintCrank"));
@@ -1289,26 +1598,7 @@ const btnRow   = $("#btnRow");
 const loader   = $("#loader");
 const result   = $("#resultWrap");
 const flash    = $("#flash");
-const radiusBar= $("#radiusBar");
-
-// ---- 검색 반경 선택 (메인·결과 화면 두 곳 동기화) ----
-function syncRadiusChips() {
-  document.querySelectorAll(".radius-bar .rchip").forEach(c =>
-    c.classList.toggle("active", parseInt(c.dataset.r, 10) === radiusM));
-}
-function setRadius(m) {
-  radiusM = m;
-  syncRadiusChips();
-  buzz(10);
-}
-document.querySelectorAll(".radius-bar").forEach(bar => {
-  bar.addEventListener("click", (e) => {
-    const chip = e.target.closest(".rchip");
-    if (!chip) return;
-    setRadius(parseInt(chip.dataset.r, 10));
-  });
-});
-syncRadiusChips();
+const pickBar  = $("#pickBar");
 
 // ---- 햅틱 ----
 function buzz(p) { if (navigator.vibrate) navigator.vibrate(p); }
@@ -1357,7 +1647,7 @@ function go(next) {
   state = next;
   searchBtn.classList.add("hidden");
   btnRow.classList.add("hidden");
-  radiusBar.classList.add("hidden");
+  pickBar.classList.add("hidden");
   loader.classList.add("hidden");
   result.classList.add("hidden");
   machine.classList.remove("ready");
@@ -1366,12 +1656,13 @@ function go(next) {
     clearMachine();
     searchBtn.classList.remove("hidden");
     btnRow.classList.remove("hidden");
-    radiusBar.classList.remove("hidden");
+    pickBar.classList.remove("hidden");
     setHint("");
   } else if (next === STATE.SEARCHING) {
     loader.classList.remove("hidden");
     setHint("");
   } else if (next === STATE.READY) {
+    pickBar.classList.remove("hidden");
     btnRow.classList.remove("hidden");    // 게임 화면에서도 동네 바꾸기·약속 장소 접근 가능하게 노출
     machine.classList.add("ready");
     setHint(t("hintCrank"));
@@ -1385,7 +1676,7 @@ function go(next) {
 }
 
 function clearMachine() {
-  dome.innerHTML = "";
+  drawIdle();
   tray.innerHTML = '<span class="tray-lip"></span>';
   machine.querySelectorAll(".dropping").forEach(d => d.remove());
   restos = []; winner = null;
@@ -1415,31 +1706,70 @@ function catMatch(r) {
   }
   return false;
 }
-function buildCats() {
-  const wrap = $("#cats"); wrap.innerHTML = "";
-  CATS.forEach(c => {
-    const on = (c === "전체") ? selectedCats.size === 0 : selectedCats.has(c);
-    const b = document.createElement("button");
-    b.className = "chip" + (on ? " active" : "");
-    b.textContent = catLabel(c);
-    b.addEventListener("click", () => selectCat(c));
-    wrap.appendChild(b);
+
+// ---- 뽑기 조건 선택창 — 고르는 동안은 임시 값이고, 아래 버튼을 눌러야 적용된다 ----
+const RADII = [500, 1000, 2000, 3000, 5000];
+const pickWrap = $("#pickWrap");
+let draftCats = new Set(), draftR = radiusM;
+const distLabel = m => m < 1000 ? m + "m" : m / 1000 + "km";
+
+function syncPick() {                 // 첫 화면·결과 화면의 요약 버튼
+  const on = CATS.filter(c => selectedCats.has(c)).map(catLabel);
+  const food = !on.length ? t("pickAll") : on.length <= 2 ? on.join(" · ") : t("pickMore")(on[0], on.length - 1);
+  document.querySelectorAll(".pick-bar").forEach(b => {
+    b.querySelector(".pb-cat").textContent = food;
+    b.querySelector(".pb-dist").textContent = t("pickWithin")(distLabel(radiusM));
   });
 }
-function selectCat(c) {
-  if (state === STATE.SEARCHING || state === STATE.CRANKING || state === STATE.OPENING) return;
-  if (c === "전체") selectedCats.clear();
-  else if (selectedCats.has(c)) selectedCats.delete(c);
-  else selectedCats.add(c);
-  buildCats();
-  // 이미 캡슐이 채워져 있으면 즉시 다시 채우기
-  if (restos.length || state === STATE.READY || state === STATE.CAPSULE || state === STATE.RESULT) {
+// 검색을 한 뒤에 거리를 바꾸면 식당을 새로 받아와야 한다
+const pickNeedsSearch = () => state !== STATE.IDLE && draftR !== radiusM;
+
+function renderPick() {
+  const option = (box, label, on, fn) => {
+    const b = document.createElement("button");
+    b.textContent = label; b.setAttribute("aria-pressed", String(on));
+    b.addEventListener("click", () => { fn(); buzz(10); renderPick(); });
+    box.appendChild(b);
+    return b;
+  };
+  const cats = $("#pickCats"), dist = $("#pickDist");
+  cats.innerHTML = ""; dist.innerHTML = "";
+  CATS.forEach(c => {
+    const all = (c === "전체");
+    option(cats, catLabel(c), all ? !draftCats.size : draftCats.has(c), () => {
+      if (all) draftCats.clear();
+      else if (!draftCats.delete(c)) draftCats.add(c);
+    }).className = "pick-cat";
+  });
+  RADII.forEach(m => option(dist, distLabel(m), m === draftR, () => { draftR = m; }));
+  $("#pickWalk").textContent = t("pickWalk")(draftR);   // 숫자만으로는 감이 안 와서 걷는 시간을 곁들인다
+  $("#pickApply").textContent = t(pickNeedsSearch() ? "pickSearch" : "pickApply");
+}
+function openPick() {
+  draftCats = new Set(selectedCats); draftR = radiusM;
+  renderPick();
+  pickWrap.classList.remove("hidden");
+}
+function closePick() { pickWrap.classList.add("hidden"); }
+function applyPick() {
+  const again = pickNeedsSearch();
+  const catsChanged = draftCats.size !== selectedCats.size || [...draftCats].some(c => !selectedCats.has(c));
+  selectedCats.clear(); draftCats.forEach(c => selectedCats.add(c));
+  radiusM = draftR;
+  syncPick(); closePick();
+  if (again) { search(); return; }
+  if (catsChanged && state !== STATE.IDLE) {      // 이미 담긴 캡슐을 새 조건으로 다시 채운다
     result.classList.add("hidden");
     fillDome();
     go(STATE.READY);
     if (!restos.length) setHint(t("catEmpty"));   // 고른 메뉴가 근처에 없다
   }
 }
+document.querySelectorAll(".pick-bar").forEach(b => b.addEventListener("click", openPick));
+$("#pickClose").addEventListener("click", closePick);
+$("#pickApply").addEventListener("click", applyPick);
+pickWrap.querySelector(".backdrop").addEventListener("click", closePick);
+
 function shuffled(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -2122,21 +2452,7 @@ function fillDome(list) {
   restos = list || poolForCat();
   winner = null;
   tray.innerHTML = '<span class="tray-lip"></span>';
-  dome.innerHTML = "";
-  restos.forEach((d, i) => {
-    const c = document.createElement("div");
-    c.className = "capsule";
-    c.style.setProperty("--cc", colorFor(d.cat));
-    // 돔 안에 랜덤 배치 (아래쪽으로 쌓이도록 편향)
-    const px = 12 + Math.random() * 76;
-    const py = 34 + Math.pow(Math.random(), 0.7) * 56;   // 하단 밀집
-    const rot = (Math.random() * 44 - 22);
-    c.style.left = px + "%";
-    c.style.top = py + "%";
-    c.style.setProperty("--rot", rot + "deg");
-    c.style.animationDelay = (i * 35) + "ms";
-    dome.appendChild(c);
-  });
+  drawCapsules(dome, SKINS[skin].form, restos);
 }
 
 // 식당 고유 키 (중복 방지용) — 카카오 url 우선, 없으면 이름+주소
@@ -2311,6 +2627,156 @@ function resetMachine() {
   fillDome();   // 같은 반경에서 다시 고른다 — 아직 안 나온 식당이 우선 담긴다
   go(STATE.READY);
 }
+
+/* ============================================================
+   기계 디자인(스킨) 고르기 — 모양과 색만 바꾸고 뽑기 로직은 건드리지 않는다
+   ============================================================ */
+const SKIN_LS = "gachaSkin";
+const SKINS = {                       // form: CSS의 data-form · bar: 브라우저 상단 색
+  real:    { form: "box",     bar: "#f4f3fb" },
+  dusk:    { form: "box",     bar: "#ffd9dd" },
+  globe:   { form: "globe",   bar: "#f3f7ee" },
+  slim:    { form: "slim",    bar: "#e8edf4" },
+  classic: { form: "classic", bar: "#ff6b5e" },
+};
+let skin = (() => {
+  try { const s = localStorage.getItem(SKIN_LS); if (Object.hasOwn(SKINS, s)) return s; } catch (e) {}
+  return "real";
+})();
+
+// 캡슐이 바닥부터 쌓이는 자리(%) — 모양마다 통의 폭과 가려지는 곳이 다르다
+const TANK = {
+  box:   { w: 322, h: 214, cap: 34, inside: (x, y) => Math.abs(x - 161) > 88 },   // 가운데는 포스터 자리
+  globe: { w: 218, h: 218, cap: 36, inside: (x, y) => Math.hypot(x - 109, y - 109) < 91 },
+  slim:  { w: 244, h: 219, cap: 38, inside: (x, y) => y > 122 || Math.hypot(x - 122, y - 122) < 101 },
+};
+function pileSpots(form, n) {
+  const k = TANK[form], spots = [];
+  const inX = x => x >= k.cap / 2 && x <= k.w - k.cap / 2;
+  for (let row = 0; row < 7 && spots.length < n; row++) {
+    const y = k.h - k.cap / 2 - 2 - row * k.cap * .87;
+    const line = [];
+    for (let i = -6; i <= 6; i++) {
+      const x = k.w / 2 + (i + (row % 2 ? .5 : 0)) * k.cap;
+      if (inX(x) && k.inside(x, y)) line.push([x, y]);
+    }
+    // 둥근 통은 가운데부터 쌓아야 맨 윗줄 캡슐이 가장자리에 떠 보이지 않는다
+    spots.push(...(form === "box" ? shuffled(line)
+      : line.sort((a, b) => Math.abs(a[0] - k.w / 2) - Math.abs(b[0] - k.w / 2))));
+  }
+  return spots.slice(0, n).map(([x, y]) => [
+    (x + Math.random() * 4 - 2) / k.w * 100, (y + Math.random() * 3 - 1.5) / k.h * 100]);
+}
+
+// 캡슐 그리기만 담당한다. 스킨을 바꿔도 담긴 식당은 그대로다.
+function drawCapsules(box, form, list, blank) {
+  box.innerHTML = "";
+  const spots = (form === "classic") ? null : pileSpots(form, list.length);
+  list.forEach((d, i) => {
+    const c = document.createElement("div");
+    c.className = "capsule" + (blank ? " blank" : "");
+    if (!blank) c.style.setProperty("--cc", colorFor(d.cat));
+    // 클래식은 예전처럼 랜덤 배치 (아래쪽으로 쌓이도록 편향)
+    const [px, py] = (spots && spots[i]) ||
+      [12 + Math.random() * 76, 34 + Math.pow(Math.random(), 0.7) * 56];
+    c.style.left = px + "%";
+    c.style.top = py + "%";
+    c.style.setProperty("--rot", (Math.random() * 44 - 22) + "deg");
+    c.style.animationDelay = (i * 35) + "ms";
+    box.appendChild(c);
+  });
+}
+// 검색 전 빈 캡슐. 클래식은 원래대로 비워 둔다.
+function drawIdle() {
+  const form = SKINS[skin].form;
+  drawCapsules(dome, form, form === "classic" ? [] : Array(14).fill({}), true);
+}
+
+function applySkin() {
+  document.documentElement.dataset.skin = skin;
+  machine.dataset.skin = skin;
+  machine.dataset.form = SKINS[skin].form;
+  const m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = SKINS[skin].bar;
+}
+function setSkin(next) {
+  if (next === skin) return;
+  skin = next;
+  try { localStorage.setItem(SKIN_LS, skin); } catch (e) {}
+  applySkin();
+  if (restos.length) drawCapsules(dome, SKINS[skin].form, restos);
+  else if (state === STATE.IDLE || state === STATE.SEARCHING) drawIdle();
+  buzz(10);
+}
+
+// 제목과 버튼 사이에 기계가 다 들어가도록 줄인다(작은 폰·광고 배너). 커지지는 않는다.
+const stage = $("#stage");
+function fitMachine() {
+  const cs = getComputedStyle(stage);
+  const room = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 16;
+  machine.style.scale = Math.max(.55, Math.min(1, room / machine.offsetHeight)).toFixed(3);
+}
+if (window.ResizeObserver) {          // 배너 높이·언어·디자인이 바뀌어도 알아서 다시 맞는다
+  const ro = new ResizeObserver(fitMachine);
+  [stage, machine].forEach(e => ro.observe(e));
+}
+
+const skinWrap = $("#skinWrap");
+const SKIN_SAMPLE = ["한식", "중식", "일식", "양식", "분식", "아시안", "기타"];
+const skinTrack = $("#skinTrack");
+let skinView = skin;                 // 지금 가운데에 보이는 디자인
+
+function renderSkins() {
+  skinTrack.innerHTML = ""; $("#skinDots").innerHTML = "";
+  for (const [id, s] of Object.entries(SKINS)) {
+    const b = document.createElement("button");
+    b.className = "skin-slide"; b.dataset.for = id;
+    b.setAttribute("aria-label", t("skinNames")[id]);
+    const m = machine.cloneNode(true);          // 미리보기는 진짜 기계의 축소판
+    m.className = "machine"; m.style.scale = ""; m.dataset.skin = id; m.dataset.form = s.form;
+    m.setAttribute("aria-hidden", "true");
+    m.querySelectorAll(".dropping, .bigcap").forEach(e => e.remove());
+    m.querySelector(".knob").classList.remove("spin");
+    drawCapsules(m.querySelector(".gacha-head"), s.form,
+      Array.from({ length: 14 }, (_, i) => ({ cat: SKIN_SAMPLE[i % SKIN_SAMPLE.length] })));
+    m.removeAttribute("id");
+    m.querySelectorAll("[id]").forEach(e => e.removeAttribute("id"));
+    b.appendChild(m);
+    b.addEventListener("click", () => b.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }));
+    skinTrack.appendChild(b);
+    $("#skinDots").appendChild(document.createElement("i"));
+  }
+}
+function syncSkinView() {
+  const slides = [...skinTrack.children];
+  if (!slides.length) return;
+  const mid = skinTrack.scrollLeft + skinTrack.clientWidth / 2;
+  const off = e => Math.abs(e.offsetLeft - skinTrack.offsetLeft + e.offsetWidth / 2 - mid);
+  const cur = slides.reduce((a, b) => off(b) < off(a) ? b : a);
+  skinView = cur.dataset.for;
+  slides.forEach((e, i) => {
+    e.classList.toggle("on", e === cur);
+    $("#skinDots").children[i].classList.toggle("on", e === cur);
+  });
+  $("#skinName").textContent = t("skinNames")[skinView];
+  const use = $("#skinUse");
+  use.disabled = (skinView === skin);
+  use.textContent = t(use.disabled ? "skinNow" : "skinUse");
+}
+function openSkin() {
+  renderSkins();
+  skinWrap.classList.remove("hidden");
+  const cur = skinTrack.querySelector(`[data-for="${skin}"]`);
+  skinTrack.scrollLeft = cur.offsetLeft - skinTrack.offsetLeft - (skinTrack.clientWidth - cur.offsetWidth) / 2;
+  syncSkinView();
+}
+function closeSkin() { skinWrap.classList.add("hidden"); skinTrack.innerHTML = ""; }
+skinTrack.addEventListener("scroll", syncSkinView, { passive: true });
+$("#skinUse").addEventListener("click", () => { setSkin(skinView); closeSkin(); });
+$("#skinBtn").addEventListener("click", openSkin);
+$("#skinClose").addEventListener("click", closeSkin);
+skinWrap.querySelector(".backdrop").addEventListener("click", closeSkin);
+applySkin();
 
 // ---- API 키 모달 ----
 const keyWrap = $("#keyWrap"), keyInput = $("#keyInput");
@@ -2964,7 +3430,7 @@ async function checkRegion() {
 
 // 시작
 applyI18n();
-buildCats();
+syncPick();
 go(STATE.IDLE);
 checkRegion();
 </script>
