@@ -135,6 +135,26 @@ https://jakebae89-create.github.io/gacha-lunch/privacy.html
 
 ---
 
+## 출시 노트 — Android 1.0.19 (versionCode 20)
+
+플레이 콘솔 "새 버전 만들기 → 출시 노트"에 그대로 붙여 넣는다(언어별 500자 이내).
+iOS 1.0.5와 같은 변경이다. 1.0.18(19)은 2026-12-23에 Play 프로덕션에 출시됐다(콘솔에서 확인).
+
+```
+<ko-KR>
+- 기계 디자인을 고를 수 있습니다. 캡슐 머신, 노을 네온, 빈티지 검볼, 미니멀, 클래식 다섯 가지이고, 오른쪽 위 기계 모양 버튼에서 바꿉니다. 예전 모습은 '클래식'입니다.
+- 첫 화면이 간결해졌습니다. 음식 종류와 검색 범위를 버튼 하나에서 함께 고르고, 걸어서 얼마나 걸리는지도 볼 수 있습니다.
+- 결과 화면의 '이곳 뽑기에서 제외'를 누르기 쉬운 큰 버튼으로 바꿨습니다.
+- 작은 화면에서 기계가 버튼과 겹치던 문제를 고쳤습니다.
+</ko-KR>
+<en-US>
+- Choose your machine: Capsule machine, Neon dusk, Vintage gumball, Minimal or Classic. Tap the machine icon at the top right to switch. "Classic" is the original look.
+- A simpler main screen. Pick food types and search range from one button, with a rough walking time for each range.
+- "Exclude this place" on the result screen is now a full-size button.
+- Fixed the machine overlapping the buttons on small screens.
+</en-US>
+```
+
 ## 출시 노트 — Android 1.0.18 (versionCode 19)
 
 플레이 콘솔 "새 버전 만들기 → 출시 노트"에 그대로 붙여 넣는다(언어별 500자 이내).

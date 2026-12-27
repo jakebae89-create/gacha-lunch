@@ -111,6 +111,15 @@ Leave today's meal to the capsule.
 > 심사 메모(App Review Information)에 적는 "no ads"는 이 빌드의 사실을 심사자에게 알리는
 > 것이라 별개이고 그대로 유지한다.
 
+## 이 버전에서 업그레이드된 사항 (1.0.5)
+
+```
+- Choose your machine: Capsule machine, Neon dusk, Vintage gumball, Minimal or Classic. Tap the machine icon at the top right to switch. "Classic" is the original look.
+- A simpler main screen. Pick food types and search range from one button, with a rough walking time for each range.
+- "Exclude this place" on the result screen is now a full-size button.
+- Fixed the machine overlapping the buttons on small screens.
+```
+
 ## 이 버전에서 업그레이드된 사항 (1.0.4)
 
 ```
