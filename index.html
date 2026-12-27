@@ -2640,7 +2640,7 @@ const SKINS = {                       // form: CSS의 data-form · bar: 브라�
   classic: { form: "classic", bar: "#ff6b5e" },
 };
 let skin = (() => {
-  try { const s = localStorage.getItem(SKIN_LS); if (Object.hasOwn(SKINS, s)) return s; } catch (e) {}
+  try { const s = localStorage.getItem(SKIN_LS); if (Object.keys(SKINS).includes(s)) return s; } catch (e) {}
   return "real";
 })();
 
